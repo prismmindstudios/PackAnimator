@@ -11,3 +11,18 @@ const material = resolveMaterial(options.material);
 const component: RipPack = document.createElement('rip-pack');
 component.config = options;
 void [spring, timeline, material, registerRipPack, explicitRegister, BundledController];
+
+import { SVGFoilRenderer, type FoilRendererFactory } from 'packanimator/renderer';
+import { computeFoilGeometry } from 'packanimator/geometry';
+const renderer: FoilRendererFactory = (context) => new SVGFoilRenderer(context);
+const rendererOptions: PackOptions = { renderer };
+const geometry = computeFoilGeometry({
+  torn: [false],
+  jag: [0, 0],
+  left: 88,
+  right: 292,
+  seam: 126,
+  flexibility: 1,
+  roughness: 1,
+});
+void [rendererOptions, geometry];

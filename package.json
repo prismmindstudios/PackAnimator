@@ -1,6 +1,6 @@
 {
   "name": "packanimator",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "private": true,
   "type": "module",
   "exports": {
@@ -56,6 +56,14 @@
     "./bundle": {
       "types": "./src/browser.d.ts",
       "import": "./dist/packanimator.browser.js"
+    },
+    "./renderer": {
+      "types": "./src/foil-renderer.d.ts",
+      "import": "./src/foil-renderer.js"
+    },
+    "./geometry": {
+      "types": "./src/foil-geometry.d.ts",
+      "import": "./src/foil-geometry.js"
     }
   },
   "scripts": {
@@ -67,7 +75,9 @@
     "format": "prettier --write \"src/**/*.{js,css,ts}\" \"demo/**/*.{js,html}\" \"scripts/*.js\" \"tests/*.js\" eslint.config.js package.json",
     "format:check": "prettier --check \"src/**/*.{js,css,ts}\" \"demo/**/*.{js,html}\" \"scripts/*.js\" \"tests/*.js\" eslint.config.js package.json",
     "check:types": "tsc --noEmit --strict --lib es2022,dom src/*.d.ts tests/types-smoke.ts --module nodenext --moduleResolution nodenext",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "format:tests": "bash scripts/format-tests.sh --write",
+    "format:tests:check": "bash scripts/format-tests.sh --check"
   },
   "engines": {
     "node": ">=18"
@@ -92,7 +102,8 @@
     "CONTRIBUTING.md",
     "CODE_OF_CONDUCT.md",
     "SECURITY.md",
-    "dist"
+    "dist",
+    "RENDERERS.md"
   ],
   "sideEffects": [
     "./src/browser.js",

@@ -1,0 +1,2 @@
+# Contributor / CI tooling only; not required to run browser tests.
+black==25.1.0

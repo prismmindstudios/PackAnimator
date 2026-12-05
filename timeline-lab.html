@@ -1,6 +1,301 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PackAnimator · Timeline Lab</title><style>
-*{box-sizing:border-box}body{margin:0;background:#0e101b;color:#f3f1fa;font:15px system-ui,sans-serif}main{max-width:960px;padding:28px 18px;margin:auto}h1{font-size:clamp(25px,5vw,38px);margin:8px 0}p{line-height:1.5;color:#bcb9cc}.eyebrow{font-size:11px;letter-spacing:3px;color:#b5a2e7;font-weight:700}a{color:#c4b5fd}.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}.panel{border:1px solid #34334b;border-radius:14px;padding:16px;background:#191b29}.stage{height:310px;position:relative;display:grid;place-items:center;perspective:850px;overflow:hidden;background:radial-gradient(ellipse,#38294f,#151725 75%);border-radius:9px}.sample-card{width:144px;height:208px;position:absolute;transform-style:preserve-3d}.sample-card div{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;overflow:hidden;border:2px solid #ad9ace}.back{background:repeating-linear-gradient(45deg,#29244d 0 12px,#43386d 12px 24px);display:grid;place-items:center;font-size:30px;color:#c5b5ef}.face{transform:rotateY(180deg);background:#412d53}.face img{width:100%;height:100%;display:block}.foil-sample{position:absolute;width:164px;height:230px;background:linear-gradient(125deg,#30224d,#a18bca 48%,#483363 60%,#765b9e);display:grid;place-content:center;text-align:center;letter-spacing:3px;border:1px solid #c5b7e8;box-shadow:0 8px 18px #0006;pointer-events:none}.foil-sample::before,.foil-sample::after{content:'';position:absolute;height:10px;left:0;right:0;background:repeating-linear-gradient(90deg,#ffffff30 0 2px,transparent 2px 5px)}.foil-sample::before{top:0}.foil-sample::after{bottom:0}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button,select{font:inherit;background:#292b40;border:1px solid #53516d;color:#eee;border-radius:7px;padding:10px;min-height:44px}button.primary{background:#bea8ee;color:#1b142d;font-weight:700}button:disabled{opacity:.4}button:not(:disabled){cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:2px}.control-label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.control-label input{accent-color:#bfa8f5;width:20px;height:20px}select{max-width:100%}.track{margin:16px 0}.track-label{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#d6d0e5;margin-bottom:5px}.rail{position:relative;height:19px;background:#292b3c;border-radius:4px;overflow:hidden}.clip{position:absolute;top:0;bottom:0;background:#5f527e;border-radius:4px;overflow:hidden}.fill{height:100%;width:0;background:#c1a7ef}.playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:0}.time{font-variant-numeric:tabular-nums;font-size:25px;margin:12px 0}.muted{font-size:12px;color:#bcb9cc}pre{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;background:#0f111d;padding:12px;border-radius:8px;color:#d7c9fa}#status{min-height:24px} @media(max-width:700px){.workspace{grid-template-columns:1fr}.stage{height:280px}}
-</style></head><body><main><div class="eyebrow">PACKANIMATOR / 009 · DEVELOPER LAB</div><h1>Timeline laboratory</h1><p>Compose tracks, compare overlapping and sequential choreography, and experiment with easing. All visuals use fixed fictional artwork.</p><p><a href="rip-atlas.html">Pack demo (companion file)</a> · <a href="effects-lab.html">Effects laboratory (companion file)</a></p><div class="workspace"><section class="panel"><div class="stage"><div id="sample-card" class="sample-card"><div class="back">ATLAS</div><div class="face"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMjYwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImJnIj48c3RvcCBzdG9wLWNvbG9yPSIjZjRhYzYzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTQxZDQ4Ii8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNjAiIHJ4PSIxMCIgZmlsbD0iIzU0MWQ0OCIvPjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSIxNjQiIGhlaWdodD0iMjQ0IiByeD0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWNkOWFiIi8+PHJlY3QgeD0iMTQiIHk9IjM2IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjE1MyIgcng9IjUiIGZpbGw9InVybCgjYmcpIi8+PGcgc3Ryb2tlPSIjZmZmIiBmaWxsPSJub25lIiBvcGFjaXR5PSIuMyI+PGNpcmNsZSBjeD0iOTAiIGN5PSIxMTAiIHI9IjYwIi8+PGNpcmNsZSBjeD0iOTAiIGN5PSIxMTAiIHI9IjUxIi8+PHBhdGggZD0iTTE1IDExMEgxNjVNOTAgMzdWMTg4Ii8+PC9nPjxwYXRoIGQ9Ik05MCAxNDUgNTggMTIxIDMwIDY1IDc1IDkzIDkwIDYzIDEwNCA5MyAxNTAgNjUgMTIyIDEyMSA5MCAxNDVaIiBmaWxsPSIjZmZkMThjIi8+PHBhdGggZD0iTTkwIDcwIDEwMyA5NiA4OCAxMTAgMTEwIDEzMyA5MCAxNTUgNzIgMTMxIDg5IDExMiA3NiA5NloiIGZpbGw9IiNmZmYwYmUiLz48ZyBmaWxsPSIjZjhlZGNmIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLHNhbnMtc2VyaWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjx0ZXh0IHg9IjkwIiB5PSIyNSIgZm9udC1zaXplPSI5IiBsZXR0ZXItc3BhY2luZz0iMiI+QVRMQVMgwrcgMDAxPC90ZXh0Pjx0ZXh0IHg9IjkwIiB5PSIyMTEiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPlBob2VuaXggRHJhZ29uPC90ZXh0Pjx0ZXh0IHg9IjkwIiB5PSIyMjkiIGZvbnQtc2l6ZT0iOCIgbGV0dGVyLXNwYWNpbmc9IjEiPkZJQ1RJT05BTCBDT0xMRUNUSUJMRTwvdGV4dD48dGV4dCB4PSI5MCIgeT0iMjQyIiBmb250LXNpemU9IjciPlJJUExBQiAvIDAwNTwvdGV4dD48L2c+PC9zdmc+" alt="Phoenix Dragon"></div></div><div id="foil-sample" class="foil-sample"><strong>ATLAS</strong><small>COLLECTION</small></div></div><div id="status" role="status">Ready</div><div class="controls"><button id="play" class="primary">Play / replay</button><button id="pause" disabled>Pause</button><button id="resume" disabled>Resume</button><button id="cancel" disabled>Cancel</button><button id="reset">Reset</button></div><p class="muted">Cancel freezes the preview; Reset restores the initial state. Reduced motion completes the timeline immediately.</p></section><section class="panel"><label class="control-label">Choreography <select id="mode"><option value="overlap">Overlapping</option><option value="sequence">Sequential</option></select></label><label class="control-label">Easing <select id="easing"><option>easeOutCubic</option><option>linear</option><option>easeInQuad</option><option>easeOutQuad</option><option>easeInOutCubic</option></select></label><label class="control-label">Reduced motion <input id="reduced" type="checkbox"></label><div class="time"><span id="elapsed">0</span> / <span id="duration">0</span> ms</div><div id="tracks"></div><p class="muted">Bright bars show raw track progress. White marker shows the playhead.</p><pre id="example"></pre></section></div></main><script>/*
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PackAnimator · Timeline Lab</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0e101b;
+        color: #f3f1fa;
+        font:
+          15px system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 960px;
+        padding: 28px 18px;
+        margin: auto;
+      }
+      h1 {
+        font-size: clamp(25px, 5vw, 38px);
+        margin: 8px 0;
+      }
+      p {
+        line-height: 1.5;
+        color: #bcb9cc;
+      }
+      .eyebrow {
+        font-size: 11px;
+        letter-spacing: 3px;
+        color: #b5a2e7;
+        font-weight: 700;
+      }
+      a {
+        color: #c4b5fd;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        gap: 18px;
+      }
+      .panel {
+        border: 1px solid #34334b;
+        border-radius: 14px;
+        padding: 16px;
+        background: #191b29;
+      }
+      .stage {
+        height: 310px;
+        position: relative;
+        display: grid;
+        place-items: center;
+        perspective: 850px;
+        overflow: hidden;
+        background: radial-gradient(ellipse, #38294f, #151725 75%);
+        border-radius: 9px;
+      }
+      .sample-card {
+        width: 144px;
+        height: 208px;
+        position: absolute;
+        transform-style: preserve-3d;
+      }
+      .sample-card div {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid #ad9ace;
+      }
+      .back {
+        background: repeating-linear-gradient(45deg, #29244d 0 12px, #43386d 12px 24px);
+        display: grid;
+        place-items: center;
+        font-size: 30px;
+        color: #c5b5ef;
+      }
+      .face {
+        transform: rotateY(180deg);
+        background: #412d53;
+      }
+      .face img {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .foil-sample {
+        position: absolute;
+        width: 164px;
+        height: 230px;
+        background: linear-gradient(125deg, #30224d, #a18bca 48%, #483363 60%, #765b9e);
+        display: grid;
+        place-content: center;
+        text-align: center;
+        letter-spacing: 3px;
+        border: 1px solid #c5b7e8;
+        box-shadow: 0 8px 18px #0006;
+        pointer-events: none;
+      }
+      .foil-sample::before,
+      .foil-sample::after {
+        content: '';
+        position: absolute;
+        height: 10px;
+        left: 0;
+        right: 0;
+        background: repeating-linear-gradient(90deg, #ffffff30 0 2px, transparent 2px 5px);
+      }
+      .foil-sample::before {
+        top: 0;
+      }
+      .foil-sample::after {
+        bottom: 0;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 14px 0;
+      }
+      button,
+      select {
+        font: inherit;
+        background: #292b40;
+        border: 1px solid #53516d;
+        color: #eee;
+        border-radius: 7px;
+        padding: 10px;
+        min-height: 44px;
+      }
+      button.primary {
+        background: #bea8ee;
+        color: #1b142d;
+        font-weight: 700;
+      }
+      button:disabled {
+        opacity: 0.4;
+      }
+      button:not(:disabled) {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+      .control-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 8px 0;
+      }
+      .control-label input {
+        accent-color: #bfa8f5;
+        width: 20px;
+        height: 20px;
+      }
+      select {
+        max-width: 100%;
+      }
+      .track {
+        margin: 16px 0;
+      }
+      .track-label {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        color: #d6d0e5;
+        margin-bottom: 5px;
+      }
+      .rail {
+        position: relative;
+        height: 19px;
+        background: #292b3c;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .clip {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: #5f527e;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .fill {
+        height: 100%;
+        width: 0;
+        background: #c1a7ef;
+      }
+      .playhead {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #fff;
+        left: 0;
+      }
+      .time {
+        font-variant-numeric: tabular-nums;
+        font-size: 25px;
+        margin: 12px 0;
+      }
+      .muted {
+        font-size: 12px;
+        color: #bcb9cc;
+      }
+      pre {
+        white-space: pre-wrap;
+        font:
+          12px/1.5 ui-monospace,
+          monospace;
+        background: #0f111d;
+        padding: 12px;
+        border-radius: 8px;
+        color: #d7c9fa;
+      }
+      #status {
+        min-height: 24px;
+      }
+      @media (max-width: 700px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+        .stage {
+          height: 280px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">PACKANIMATOR / 009 · DEVELOPER LAB</div>
+      <h1>Timeline laboratory</h1>
+      <p>
+        Compose tracks, compare overlapping and sequential choreography, and experiment with easing.
+        All visuals use fixed fictional artwork.
+      </p>
+      <p>
+        <a href="rip-atlas.html">Pack demo (companion file)</a> ·
+        <a href="effects-lab.html">Effects laboratory (companion file)</a>
+      </p>
+      <div class="workspace">
+        <section class="panel">
+          <div class="stage">
+            <div id="sample-card" class="sample-card">
+              <div class="back">ATLAS</div>
+              <div class="face"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMjYwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImJnIj48c3RvcCBzdG9wLWNvbG9yPSIjZjRhYzYzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTQxZDQ4Ii8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNjAiIHJ4PSIxMCIgZmlsbD0iIzU0MWQ0OCIvPjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSIxNjQiIGhlaWdodD0iMjQ0IiByeD0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWNkOWFiIi8+PHJlY3QgeD0iMTQiIHk9IjM2IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjE1MyIgcng9IjUiIGZpbGw9InVybCgjYmcpIi8+PGcgc3Ryb2tlPSIjZmZmIiBmaWxsPSJub25lIiBvcGFjaXR5PSIuMyI+PGNpcmNsZSBjeD0iOTAiIGN5PSIxMTAiIHI9IjYwIi8+PGNpcmNsZSBjeD0iOTAiIGN5PSIxMTAiIHI9IjUxIi8+PHBhdGggZD0iTTE1IDExMEgxNjVNOTAgMzdWMTg4Ii8+PC9nPjxwYXRoIGQ9Ik05MCAxNDUgNTggMTIxIDMwIDY1IDc1IDkzIDkwIDYzIDEwNCA5MyAxNTAgNjUgMTIyIDEyMSA5MCAxNDVaIiBmaWxsPSIjZmZkMThjIi8+PHBhdGggZD0iTTkwIDcwIDEwMyA5NiA4OCAxMTAgMTEwIDEzMyA5MCAxNTUgNzIgMTMxIDg5IDExMiA3NiA5NloiIGZpbGw9IiNmZmYwYmUiLz48ZyBmaWxsPSIjZjhlZGNmIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLHNhbnMtc2VyaWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjx0ZXh0IHg9IjkwIiB5PSIyNSIgZm9udC1zaXplPSI5IiBsZXR0ZXItc3BhY2luZz0iMiI+QVRMQVMgwrcgMDAxPC90ZXh0Pjx0ZXh0IHg9IjkwIiB5PSIyMTEiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPlBob2VuaXggRHJhZ29uPC90ZXh0Pjx0ZXh0IHg9IjkwIiB5PSIyMjkiIGZvbnQtc2l6ZT0iOCIgbGV0dGVyLXNwYWNpbmc9IjEiPkZJQ1RJT05BTCBDT0xMRUNUSUJMRTwvdGV4dD48dGV4dCB4PSI5MCIgeT0iMjQyIiBmb250LXNpemU9IjciPlJJUExBQiAvIDAwNTwvdGV4dD48L2c+PC9zdmc+" alt="Phoenix Dragon" /></div>
+            </div>
+            <div id="foil-sample" class="foil-sample">
+              <strong>ATLAS</strong><small>COLLECTION</small>
+            </div>
+          </div>
+          <div id="status" role="status">Ready</div>
+          <div class="controls">
+            <button id="play" class="primary">Play / replay</button
+            ><button id="pause" disabled>Pause</button><button id="resume" disabled>Resume</button
+            ><button id="cancel" disabled>Cancel</button><button id="reset">Reset</button>
+          </div>
+          <p class="muted">
+            Cancel freezes the preview; Reset restores the initial state. Reduced motion completes
+            the timeline immediately.
+          </p>
+        </section>
+        <section class="panel">
+          <label class="control-label"
+            >Choreography
+            <select id="mode">
+              <option value="overlap">Overlapping</option>
+              <option value="sequence">Sequential</option>
+            </select></label
+          ><label class="control-label"
+            >Easing
+            <select id="easing">
+              <option>easeOutCubic</option>
+              <option>linear</option>
+              <option>easeInQuad</option>
+              <option>easeOutQuad</option>
+              <option>easeInOutCubic</option>
+            </select></label
+          ><label class="control-label"
+            >Reduced motion <input id="reduced" type="checkbox"
+          /></label>
+          <div class="time"><span id="elapsed">0</span> / <span id="duration">0</span> ms</div>
+          <div id="tracks"></div>
+          <p class="muted">Bright bars show raw track progress. White marker shows the playhead.</p>
+          <pre id="example"></pre>
+        </section>
+      </div>
+    </main>
+    <script>/*
 MIT License
 
 Copyright (c) 2026 Sherif Ramadan
@@ -25,76 +320,362 @@ SOFTWARE.
 */
 /** One native frame request for all queued library callbacks. Logical time excludes document-hidden time. */
 class FrameScheduler {
-  constructor({clock,document:doc=globalThis.document,onError=error=>{queueMicrotask(()=>{throw error;});}}={}) {
-    this.clock=clock??{now:()=>performance.now(),request:fn=>requestAnimationFrame(fn),cancel:id=>cancelAnimationFrame(id)};
-    this.doc=doc;this.onError=onError;this.queue=new Map();this.native=null;this.next=0;this.offset=0;this.hiddenAt=null;this.destroyed=false;
-    this.metrics={nativeFrames:0,callbacks:0};this.visibility=()=>this.setHidden(!!doc?.hidden);doc?.addEventListener('visibilitychange',this.visibility);this.visibility();
+  constructor({
+    clock,
+    document: doc = globalThis.document,
+    onError = (error) => {
+      queueMicrotask(() => {
+        throw error;
+      });
+    },
+  } = {}) {
+    this.clock = clock ?? {
+      now: () => performance.now(),
+      request: (fn) => requestAnimationFrame(fn),
+      cancel: (id) => cancelAnimationFrame(id),
+    };
+    this.doc = doc;
+    this.onError = onError;
+    this.queue = new Map();
+    this.native = null;
+    this.next = 0;
+    this.offset = 0;
+    this.hiddenAt = null;
+    this.destroyed = false;
+    this.metrics = { nativeFrames: 0, callbacks: 0 };
+    this.visibility = () => this.setHidden(!!doc?.hidden);
+    doc?.addEventListener('visibilitychange', this.visibility);
+    this.visibility();
   }
-  now(){return (this.hiddenAt??this.clock.now())-this.offset;}
-  get pending(){return this.queue.size;}
-  request(fn){if(this.destroyed)throw Error('FrameScheduler destroyed');if(typeof fn!=='function')throw TypeError('Frame callback required');const id=++this.next;this.queue.set(id,fn);this.schedule();return id;}
-  cancel(id){this.queue.delete(id);if(!this.queue.size&&this.native!==null){this.clock.cancel(this.native);this.native=null;}}
-  schedule(){if(this.destroyed||this.native!==null||this.hiddenAt!==null||!this.queue.size)return;this.native=this.clock.request(now=>this.tick(now));}
-  tick(now){this.native=null;if(this.destroyed||this.hiddenAt!==null)return;this.metrics.nativeFrames++;const ids=[...this.queue.keys()];for(const id of ids){const fn=this.queue.get(id);if(!fn)continue;this.queue.delete(id);this.metrics.callbacks++;try{fn(now-this.offset);}catch(error){this.onError(error);}}this.schedule();}
-  setHidden(hidden){if(hidden&&this.hiddenAt===null){this.hiddenAt=this.clock.now();if(this.native!==null)this.clock.cancel(this.native);this.native=null;}else if(!hidden&&this.hiddenAt!==null){this.offset+=this.clock.now()-this.hiddenAt;this.hiddenAt=null;this.schedule();}}
-  destroy(){if(this.destroyed)return;this.destroyed=true;this.doc?.removeEventListener('visibilitychange',this.visibility);if(this.native!==null)this.clock.cancel(this.native);this.native=null;this.queue.clear();}
+  now() {
+    return (this.hiddenAt ?? this.clock.now()) - this.offset;
+  }
+  get pending() {
+    return this.queue.size;
+  }
+  request(fn) {
+    if (this.destroyed) throw Error('FrameScheduler destroyed');
+    if (typeof fn !== 'function') throw TypeError('Frame callback required');
+    const id = ++this.next;
+    this.queue.set(id, fn);
+    this.schedule();
+    return id;
+  }
+  cancel(id) {
+    this.queue.delete(id);
+    if (!this.queue.size && this.native !== null) {
+      this.clock.cancel(this.native);
+      this.native = null;
+    }
+  }
+  schedule() {
+    if (this.destroyed || this.native !== null || this.hiddenAt !== null || !this.queue.size)
+      return;
+    this.native = this.clock.request((now) => this.tick(now));
+  }
+  tick(now) {
+    this.native = null;
+    if (this.destroyed || this.hiddenAt !== null) return;
+    this.metrics.nativeFrames++;
+    const ids = [...this.queue.keys()];
+    for (const id of ids) {
+      const fn = this.queue.get(id);
+      if (!fn) continue;
+      this.queue.delete(id);
+      this.metrics.callbacks++;
+      try {
+        fn(now - this.offset);
+      } catch (error) {
+        this.onError(error);
+      }
+    }
+    this.schedule();
+  }
+  setHidden(hidden) {
+    if (hidden && this.hiddenAt === null) {
+      this.hiddenAt = this.clock.now();
+      if (this.native !== null) this.clock.cancel(this.native);
+      this.native = null;
+    } else if (!hidden && this.hiddenAt !== null) {
+      this.offset += this.clock.now() - this.hiddenAt;
+      this.hiddenAt = null;
+      this.schedule();
+    }
+  }
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.doc?.removeEventListener('visibilitychange', this.visibility);
+    if (this.native !== null) this.clock.cancel(this.native);
+    this.native = null;
+    this.queue.clear();
+  }
 }
 let sharedFrames;
-function getFrameScheduler(){return sharedFrames??=new FrameScheduler();}
+function getFrameScheduler() {
+  return (sharedFrames ??= new FrameScheduler());
+}
 
 /** Renderer-independent timeline. All times are milliseconds. Tracks should be pure render callbacks. */
 const Easing = Object.freeze({
-  linear:t=>t, easeInQuad:t=>t*t, easeOutQuad:t=>t*(2-t),
-  easeInOutCubic:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,
-  easeOutCubic:t=>1-Math.pow(1-t,3)
+  linear: (t) => t,
+  easeInQuad: (t) => t * t,
+  easeOutQuad: (t) => t * (2 - t),
+  easeInOutCubic: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+  easeOutCubic: (t) => 1 - Math.pow(1 - t, 3),
 });
 class Timeline {
-  constructor({reducedMotion=false,clock}={}) {
-    this.reducedMotion=reducedMotion;this.clock=clock??getFrameScheduler();
-    this.tracks=[];this.duration=0;this.elapsed=0;this.state='idle';this.frame=null;this.run=null;
+  constructor({ reducedMotion = false, clock } = {}) {
+    this.reducedMotion = reducedMotion;
+    this.clock = clock ?? getFrameScheduler();
+    this.tracks = [];
+    this.duration = 0;
+    this.elapsed = 0;
+    this.state = 'idle';
+    this.frame = null;
+    this.run = null;
   }
-  add(update,{at=this.duration,duration=0,easing='linear'}={}) {
-    if(this.run)throw Error('Cannot edit an active timeline');
-    if(typeof update!=='function'||![at,duration,at+duration].every(v=>Number.isFinite(v)&&v>=0))throw new TypeError('Invalid timeline track');
-    const ease=typeof easing==='function'?easing:Easing[easing];if(typeof ease!=='function')throw new TypeError('Unknown easing');
-    this.tracks.push({update,at,duration,ease,order:this.tracks.length});this.duration=Math.max(this.duration,at+duration);return this;
+  add(update, { at = this.duration, duration = 0, easing = 'linear' } = {}) {
+    if (this.run) throw Error('Cannot edit an active timeline');
+    if (
+      typeof update !== 'function' ||
+      ![at, duration, at + duration].every((v) => Number.isFinite(v) && v >= 0)
+    )
+      throw new TypeError('Invalid timeline track');
+    const ease = typeof easing === 'function' ? easing : Easing[easing];
+    if (typeof ease !== 'function') throw new TypeError('Unknown easing');
+    this.tracks.push({ update, at, duration, ease, order: this.tracks.length });
+    this.duration = Math.max(this.duration, at + duration);
+    return this;
   }
-  cue(callback,{at=this.duration}={}) {return this.add(()=>callback(),{at});}
-  play(){
-    if(this.run)return this.run.promise;
-    const run={finished:new Set(),tracks:[...this.tracks].sort((a,b)=>a.at-b.at||a.order-b.order)};
-    run.promise=new Promise((resolve,reject)=>Object.assign(run,{resolve,reject}));this.run=run;this.state='playing';this.elapsed=0;this.anchor=this.clock.now();
-    this._render(run,this.reducedMotion?this.duration:0);if(this.run===run&&this.state==='playing')this._schedule(run);return run.promise;
+  cue(callback, { at = this.duration } = {}) {
+    return this.add(() => callback(), { at });
   }
-  _schedule(run){this.frame=this.clock.request(now=>{this.frame=null;if(this.run!==run||this.state!=='playing')return;this._render(run,Math.min(this.duration,Math.max(this.elapsed,now-this.anchor)));if(this.run===run&&this.state==='playing')this._schedule(run);});}
-  _render(run,time){
-    this.elapsed=time;
-    try{
-      for(const track of run.tracks){if(this.run!==run||this.state!=='playing')return;if(time<track.at||run.finished.has(track))continue;
-        const progress=track.duration===0?1:Math.min(1,(time-track.at)/track.duration);
-        if(progress===1)run.finished.add(track);
-        track.update(track.ease(progress),{progress,elapsed:time,duration:track.duration});
+  play() {
+    if (this.run) return this.run.promise;
+    const run = {
+      finished: new Set(),
+      tracks: [...this.tracks].sort((a, b) => a.at - b.at || a.order - b.order),
+    };
+    run.promise = new Promise((resolve, reject) => Object.assign(run, { resolve, reject }));
+    this.run = run;
+    this.state = 'playing';
+    this.elapsed = 0;
+    this.anchor = this.clock.now();
+    this._render(run, this.reducedMotion ? this.duration : 0);
+    if (this.run === run && this.state === 'playing') this._schedule(run);
+    return run.promise;
+  }
+  _schedule(run) {
+    this.frame = this.clock.request((now) => {
+      this.frame = null;
+      if (this.run !== run || this.state !== 'playing') return;
+      this._render(run, Math.min(this.duration, Math.max(this.elapsed, now - this.anchor)));
+      if (this.run === run && this.state === 'playing') this._schedule(run);
+    });
+  }
+  _render(run, time) {
+    this.elapsed = time;
+    try {
+      for (const track of run.tracks) {
+        if (this.run !== run || this.state !== 'playing') return;
+        if (time < track.at || run.finished.has(track)) continue;
+        const progress = track.duration === 0 ? 1 : Math.min(1, (time - track.at) / track.duration);
+        if (progress === 1) run.finished.add(track);
+        track.update(track.ease(progress), { progress, elapsed: time, duration: track.duration });
       }
-      if(this.run===run&&this.state==='playing'&&time>=this.duration)this._finish('completed');
-    }catch(error){if(this.run===run)this._finish('failed',error);}
+      if (this.run === run && this.state === 'playing' && time >= this.duration)
+        this._finish('completed');
+    } catch (error) {
+      if (this.run === run) this._finish('failed', error);
+    }
   }
-  pause(){if(this.state!=='playing')return false;this.state='paused';if(this.frame!==null)this.clock.cancel(this.frame);this.frame=null;return true;}
-  resume(){if(this.state!=='paused')return false;this.state='playing';this.anchor=this.clock.now()-this.elapsed;this._schedule(this.run);return true;}
-  cancel(){if(!this.run)return false;this._finish('cancelled');return true;}
-  _finish(status,error){const run=this.run;this.run=null;if(this.frame!==null)this.clock.cancel(this.frame);this.frame=null;this.state=status;if(error)run.reject(error);else run.resolve({status,elapsed:this.elapsed});}
+  pause() {
+    if (this.state !== 'playing') return false;
+    this.state = 'paused';
+    if (this.frame !== null) this.clock.cancel(this.frame);
+    this.frame = null;
+    return true;
+  }
+  resume() {
+    if (this.state !== 'paused') return false;
+    this.state = 'playing';
+    this.anchor = this.clock.now() - this.elapsed;
+    this._schedule(this.run);
+    return true;
+  }
+  cancel() {
+    if (!this.run) return false;
+    this._finish('cancelled');
+    return true;
+  }
+  _finish(status, error) {
+    const run = this.run;
+    this.run = null;
+    if (this.frame !== null) this.clock.cancel(this.frame);
+    this.frame = null;
+    this.state = status;
+    if (error) run.reject(error);
+    else run.resolve({ status, elapsed: this.elapsed });
+  }
 }
 
-const $tl=id=>document.getElementById(id);
-const cardTL=$tl('sample-card'),foilTL=$tl('foil-sample');
-let currentTL=null,revisionTL=0,rafTL=null,clipsTL=[];
-$tl('reduced').checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function configTL(){const parallel=$tl('mode').value==='overlap';return [{name:'Foil removal',at:0,duration:680},{name:'Card emergence',at:parallel?150:680,duration:600},{name:'Card rotation',at:parallel?680:1280,duration:750},{name:'Glow activation',at:parallel?1080:2030,duration:500}];}
-function resetVisualTL(){foilTL.style.transform='none';foilTL.style.opacity='1';cardTL.style.opacity='0';cardTL.style.transform='translateY(24px) scale(.82) rotateY(0deg)';cardTL.style.filter='none';}
-function setButtonsTL(state){$tl('pause').disabled=state!=='playing';$tl('resume').disabled=state!=='paused';$tl('cancel').disabled=!['paused','playing'].includes(state);}
-function drawTL(time){$tl('elapsed').textContent=Math.round(time);const duration=Number($tl('duration').textContent);for(const {track,fill,head} of clipsTL){const p=Math.max(0,Math.min(1,(time-track.at)/track.duration));fill.style.width=p*100+'%';head.style.left=Math.min(99.7,time/duration*100)+'%';}}
-function refreshTL(){const config=configTL(),duration=Math.max(...config.map(t=>t.at+t.duration));$tl('duration').textContent=duration;$tl('tracks').replaceChildren();clipsTL=[];for(const track of config){const line=document.createElement('div');line.className='track';const label=document.createElement('div');label.className='track-label';for(const txt of [track.name,`${track.at}–${track.at+track.duration} ms`]){const span=document.createElement('span');span.textContent=txt;label.append(span);}const rail=document.createElement('div');rail.className='rail';const clip=document.createElement('div');clip.className='clip';clip.style.left=track.at/duration*100+'%';clip.style.width=track.duration/duration*100+'%';const fill=document.createElement('div');fill.className='fill';clip.append(fill);const head=document.createElement('div');head.className='playhead';rail.append(clip,head);line.append(label,rail);$tl('tracks').append(line);clipsTL.push({track,fill,head});}$tl('example').textContent='const timeline = new Timeline();\n'+config.map((t,i)=>`timeline.add(render${i+1}, {\n  at: ${t.at}, duration: ${t.duration},\n  easing: '${$tl('easing').value}'\n});`).join('\n')+'\nawait timeline.play();';drawTL(0);}
-function stopTL(){revisionTL++;currentTL?.cancel();currentTL=null;if(rafTL!==null)cancelAnimationFrame(rafTL);rafTL=null;}
-function resetTL(){stopTL();resetVisualTL();refreshTL();setButtonsTL('idle');$tl('status').textContent='Ready';}
-function playTL(){resetTL();const revision=revisionTL;let rise=0,rotation=0;const transform=()=>{cardTL.style.transform=`translateY(${24*(1-rise)}px) scale(${.82+.18*rise}) rotateY(${180*rotation}deg)`;};const renders=[p=>{foilTL.style.transform=`translate(${100*p}px,${-150*p}px) rotate(${45*p}deg)`;foilTL.style.opacity=String(1-p);},p=>{rise=p;cardTL.style.opacity=String(p);transform();},p=>{rotation=p;transform();},p=>cardTL.style.filter=`drop-shadow(0 0 ${20*p}px rgba(198,166,255,${.8*p}))`];const timeline=new Timeline({reducedMotion:$tl('reduced').checked});currentTL=timeline;window.labTimeline=timeline;configTL().forEach((t,i)=>timeline.add(renders[i],{...t,easing:$tl('easing').value}));setButtonsTL('playing');$tl('status').textContent='Playing';const tick=()=>{if(revision!==revisionTL)return;drawTL(timeline.elapsed);if(['playing','paused'].includes(timeline.state))rafTL=requestAnimationFrame(tick);};timeline.play().then(result=>{if(revision!==revisionTL)return;drawTL(timeline.elapsed);setButtonsTL(result.status);$tl('status').textContent=result.status==='completed'?'Completed':'Cancelled — current frame retained';});tick();}
-$tl('play').onclick=playTL;$tl('pause').onclick=()=>{if(currentTL?.pause()){setButtonsTL('paused');$tl('status').textContent='Paused';}};$tl('resume').onclick=()=>{if(currentTL?.resume()){setButtonsTL('playing');$tl('status').textContent='Playing';}};$tl('cancel').onclick=()=>currentTL?.cancel();$tl('reset').onclick=resetTL;for(const id of ['mode','easing','reduced'])$tl(id).onchange=resetTL;resetTL();
-</script></body></html>
+const $tl = (id) => document.getElementById(id);
+const cardTL = $tl('sample-card'),
+  foilTL = $tl('foil-sample');
+let currentTL = null,
+  revisionTL = 0,
+  rafTL = null,
+  clipsTL = [];
+$tl('reduced').checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function configTL() {
+  const parallel = $tl('mode').value === 'overlap';
+  return [
+    { name: 'Foil removal', at: 0, duration: 680 },
+    { name: 'Card emergence', at: parallel ? 150 : 680, duration: 600 },
+    { name: 'Card rotation', at: parallel ? 680 : 1280, duration: 750 },
+    { name: 'Glow activation', at: parallel ? 1080 : 2030, duration: 500 },
+  ];
+}
+function resetVisualTL() {
+  foilTL.style.transform = 'none';
+  foilTL.style.opacity = '1';
+  cardTL.style.opacity = '0';
+  cardTL.style.transform = 'translateY(24px) scale(.82) rotateY(0deg)';
+  cardTL.style.filter = 'none';
+}
+function setButtonsTL(state) {
+  $tl('pause').disabled = state !== 'playing';
+  $tl('resume').disabled = state !== 'paused';
+  $tl('cancel').disabled = !['paused', 'playing'].includes(state);
+}
+function drawTL(time) {
+  $tl('elapsed').textContent = Math.round(time);
+  const duration = Number($tl('duration').textContent);
+  for (const { track, fill, head } of clipsTL) {
+    const p = Math.max(0, Math.min(1, (time - track.at) / track.duration));
+    fill.style.width = p * 100 + '%';
+    head.style.left = Math.min(99.7, (time / duration) * 100) + '%';
+  }
+}
+function refreshTL() {
+  const config = configTL(),
+    duration = Math.max(...config.map((t) => t.at + t.duration));
+  $tl('duration').textContent = duration;
+  $tl('tracks').replaceChildren();
+  clipsTL = [];
+  for (const track of config) {
+    const line = document.createElement('div');
+    line.className = 'track';
+    const label = document.createElement('div');
+    label.className = 'track-label';
+    for (const txt of [track.name, `${track.at}–${track.at + track.duration} ms`]) {
+      const span = document.createElement('span');
+      span.textContent = txt;
+      label.append(span);
+    }
+    const rail = document.createElement('div');
+    rail.className = 'rail';
+    const clip = document.createElement('div');
+    clip.className = 'clip';
+    clip.style.left = (track.at / duration) * 100 + '%';
+    clip.style.width = (track.duration / duration) * 100 + '%';
+    const fill = document.createElement('div');
+    fill.className = 'fill';
+    clip.append(fill);
+    const head = document.createElement('div');
+    head.className = 'playhead';
+    rail.append(clip, head);
+    line.append(label, rail);
+    $tl('tracks').append(line);
+    clipsTL.push({ track, fill, head });
+  }
+  $tl('example').textContent =
+    'const timeline = new Timeline();\n' +
+    config
+      .map(
+        (t, i) =>
+          `timeline.add(render${i + 1}, {\n  at: ${t.at}, duration: ${t.duration},\n  easing: '${$tl('easing').value}'\n});`
+      )
+      .join('\n') +
+    '\nawait timeline.play();';
+  drawTL(0);
+}
+function stopTL() {
+  revisionTL++;
+  currentTL?.cancel();
+  currentTL = null;
+  if (rafTL !== null) cancelAnimationFrame(rafTL);
+  rafTL = null;
+}
+function resetTL() {
+  stopTL();
+  resetVisualTL();
+  refreshTL();
+  setButtonsTL('idle');
+  $tl('status').textContent = 'Ready';
+}
+function playTL() {
+  resetTL();
+  const revision = revisionTL;
+  let rise = 0,
+    rotation = 0;
+  const transform = () => {
+    cardTL.style.transform = `translateY(${24 * (1 - rise)}px) scale(${0.82 + 0.18 * rise}) rotateY(${180 * rotation}deg)`;
+  };
+  const renders = [
+    (p) => {
+      foilTL.style.transform = `translate(${100 * p}px,${-150 * p}px) rotate(${45 * p}deg)`;
+      foilTL.style.opacity = String(1 - p);
+    },
+    (p) => {
+      rise = p;
+      cardTL.style.opacity = String(p);
+      transform();
+    },
+    (p) => {
+      rotation = p;
+      transform();
+    },
+    (p) => (cardTL.style.filter = `drop-shadow(0 0 ${20 * p}px rgba(198,166,255,${0.8 * p}))`),
+  ];
+  const timeline = new Timeline({ reducedMotion: $tl('reduced').checked });
+  currentTL = timeline;
+  window.labTimeline = timeline;
+  configTL().forEach((t, i) => timeline.add(renders[i], { ...t, easing: $tl('easing').value }));
+  setButtonsTL('playing');
+  $tl('status').textContent = 'Playing';
+  const tick = () => {
+    if (revision !== revisionTL) return;
+    drawTL(timeline.elapsed);
+    if (['playing', 'paused'].includes(timeline.state)) rafTL = requestAnimationFrame(tick);
+  };
+  timeline.play().then((result) => {
+    if (revision !== revisionTL) return;
+    drawTL(timeline.elapsed);
+    setButtonsTL(result.status);
+    $tl('status').textContent =
+      result.status === 'completed' ? 'Completed' : 'Cancelled — current frame retained';
+  });
+  tick();
+}
+$tl('play').onclick = playTL;
+$tl('pause').onclick = () => {
+  if (currentTL?.pause()) {
+    setButtonsTL('paused');
+    $tl('status').textContent = 'Paused';
+  }
+};
+$tl('resume').onclick = () => {
+  if (currentTL?.resume()) {
+    setButtonsTL('playing');
+    $tl('status').textContent = 'Playing';
+  }
+};
+$tl('cancel').onclick = () => currentTL?.cancel();
+$tl('reset').onclick = resetTL;
+for (const id of ['mode', 'easing', 'reduced']) $tl(id).onchange = resetTL;
+resetTL();
+</script>
+  </body>
+</html>

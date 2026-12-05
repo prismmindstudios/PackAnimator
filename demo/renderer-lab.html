@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PackAnimator — Renderer laboratory</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        color: #eee;
+        background: #10121b;
+        font:
+          16px system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1000px;
+        margin: auto;
+      }
+      .packs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+        gap: 16px;
+      }
+      a {
+        color: #c4b5fd;
+      }
+      rip-pack {
+        border: 1px solid #434056;
+        border-radius: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="../index.html">Documentation</a>
+      <h1>Renderer laboratory</h1>
+      <p>
+        Both packs use the same gesture, geometry, physics and audio engine. The second uses a
+        reference wireframe surface adapter, drawing the polygon snapshots directly. Tear either
+        pack in several disconnected sections, then open and reset it.
+      </p>
+      <div class="packs">
+        <rip-pack id="standard" heading="Default foil"></rip-pack>
+        <rip-pack id="wireframe" heading="Wireframe foil"></rip-pack>
+      </div>
+    </main>
+    <script type="module" src="renderer-lab.js"></script>
+  </body>
+</html>

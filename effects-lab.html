@@ -1,6 +1,260 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PackAnimator · Effects Laboratory</title><style>
-*{box-sizing:border-box}body{margin:0;background:#10121b;color:#f2f1f7;font:15px system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:30px 20px}header{margin-bottom:24px}.eyebrow{font-size:11px;letter-spacing:.18em;color:#b9a5e9;font-weight:700}h1{font-size:clamp(27px,5vw,40px);margin:8px 0}p{color:#b7b6c7;line-height:1.5}h2{font-size:16px;margin:0 0 12px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.panel{background:#181b28;border:1px solid #34364a;border-radius:15px;padding:18px;min-width:0}.preview{display:grid;place-items:center;min-height:350px;overflow:hidden;background:radial-gradient(ellipse at center,#382b50,#171a28 72%);border-radius:11px}.target{width:160px;height:230px;position:relative;touch-action:none;user-select:none;cursor:grab;display:grid;place-items:center}.art{width:100%;height:100%;border-radius:12px;object-fit:fill;pointer-events:none;box-shadow:0 16px 28px #0008}.group{border-top:1px solid #34364a;padding:12px 0 4px}.group:first-of-type{border:0}.group label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;color:#dddce8}.group .toggle{font-weight:700;justify-content:flex-start;color:white}.group input[type=range]{width:100%;accent-color:#b39bee;margin:0 0 8px}.group input[type=checkbox]{accent-color:#b39bee;width:18px;height:18px}.group select,.group input[type=color]{background:#242738;border:1px solid #4c4e63;color:white;border-radius:6px;padding:5px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{font:inherit;font-weight:650;min-height:44px;border:1px solid #4a4b62;background:#272a3c;border-radius:8px;color:white;cursor:pointer;padding:8px 12px}button.primary{background:#b6a0ea;color:#201632;border-color:transparent}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #dfcaff;outline-offset:3px}textarea{width:100%;height:200px;resize:vertical;background:#10121b;color:#e4d9fa;border:1px solid #34364a;border-radius:8px;padding:12px;font:12px/1.5 ui-monospace,monospace}#notice{min-height:21px;font-size:12px;color:#b9a5e9}.export{margin-top:20px}.meta{display:flex;justify-content:space-between;font-size:12px;color:#b7b6c7;margin-top:10px}output{font-variant-numeric:tabular-nums;color:#b9a5e9}a{color:#c6b2f4}@media(max-width:720px){.layout{grid-template-columns:1fr}.preview{min-height:320px}main{padding:20px 12px}}
-</style></head><body><main><header><div class="eyebrow">PACKANIMATOR / 0.0.8 / DEVELOPER TOOLS</div><h1>Effects laboratory</h1><p>Compose visual effects on a fictional collectible. Change the parameters, inspect the motion, and export the configuration for your own application.</p></header><div class="layout"><section class="panel"><h2>Live preview</h2><div class="preview"><div class="target" id="target"><img class="art" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMjYwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImJnIj48c3RvcCBzdG9wLWNvbG9yPSIjZjRhYzYzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTQxZDQ4Ii8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNjAiIHJ4PSIxMCIgZmlsbD0iIzU0MWQ0OCIvPjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSIxNjQiIGhlaWdodD0iMjQ0IiByeD0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWNkOWFiIi8+PHJlY3QgeD0iMTQiIHk9IjM2IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjE1MyIgcng9IjUiIGZpbGw9InVybCgjYmcpIi8+PGcgc3Ryb2tlPSIjZmZmIiBmaWxsPSJub25lIiBvcGFjaXR5PSIuMyI+PGNpcmNsZSBjeD0iOTAiIGN5PSIxMTAiIHI9IjYwIi8+PGNpcmNsZSBjeD0iOTAiIGN5PSIxMTAiIHI9IjUxIi8+PHBhdGggZD0iTTE1IDExMEgxNjVNOTAgMzdWMTg4Ii8+PC9nPjxwYXRoIGQ9Ik05MCAxNDUgNTggMTIxIDMwIDY1IDc1IDkzIDkwIDYzIDEwNCA5MyAxNTAgNjUgMTIyIDEyMSA5MCAxNDVaIiBmaWxsPSIjZmZkMThjIi8+PHBhdGggZD0iTTkwIDcwIDEwMyA5NiA4OCAxMTAgMTEwIDEzMyA5MCAxNTUgNzIgMTMxIDg5IDExMiA3NiA5NloiIGZpbGw9IiNmZmYwYmUiLz48ZyBmaWxsPSIjZjhlZGNmIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLHNhbnMtc2VyaWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjx0ZXh0IHg9IjkwIiB5PSIyNSIgZm9udC1zaXplPSI5IiBsZXR0ZXItc3BhY2luZz0iMiI+QVRMQVMgwrcgMDAxPC90ZXh0Pjx0ZXh0IHg9IjkwIiB5PSIyMTEiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPlBob2VuaXggRHJhZ29uPC90ZXh0Pjx0ZXh0IHg9IjkwIiB5PSIyMjkiIGZvbnQtc2l6ZT0iOCIgbGV0dGVyLXNwYWNpbmc9IjEiPkZJQ1RJT05BTCBDT0xMRUNUSUJMRTwvdGV4dD48dGV4dCB4PSI5MCIgeT0iMjQyIiBmb250LXNpemU9IjciPlJJUExBQiAvIDAwNTwvdGV4dD48L2c+PC9zdmc+" alt="Phoenix Dragon fictional collectible"></div></div><p>Move your pointer over the card or drag across it on a touchscreen.</p><div class="meta"><span id="effects-count">0 effects</span><span id="fps">Starting…</span></div><div class="controls" style="margin-top:14px"><button id="pause">Disable preview effects</button><button id="reset">Restore defaults</button></div><div class="group"><label class="toggle"><input type="checkbox" id="reduced"> Preview reduced motion</label></div></section><section class="panel"><h2>Effect controls</h2><div id="controls"></div></section></div><section class="panel export"><h2>Export configuration</h2><p>Copy this object into <code>new PackAnimator(root, options)</code> or assign it to a connected <code>rip-pack</code> element's <code>config</code> property. Add your own card artwork and pack settings.</p><textarea id="code" readonly aria-label="Generated JSON configuration" spellcheck="false"></textarea><div class="controls"><button class="primary" id="copy">Copy JSON</button><button id="save">Save JSON</button></div><div id="notice" role="status"></div></section></main><script>/*
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PackAnimator · Effects Laboratory</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #10121b;
+        color: #f2f1f7;
+        font:
+          15px system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1040px;
+        margin: auto;
+        padding: 30px 20px;
+      }
+      header {
+        margin-bottom: 24px;
+      }
+      .eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        color: #b9a5e9;
+        font-weight: 700;
+      }
+      h1 {
+        font-size: clamp(27px, 5vw, 40px);
+        margin: 8px 0;
+      }
+      p {
+        color: #b7b6c7;
+        line-height: 1.5;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0 0 12px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 20px;
+      }
+      .panel {
+        background: #181b28;
+        border: 1px solid #34364a;
+        border-radius: 15px;
+        padding: 18px;
+        min-width: 0;
+      }
+      .preview {
+        display: grid;
+        place-items: center;
+        min-height: 350px;
+        overflow: hidden;
+        background: radial-gradient(ellipse at center, #382b50, #171a28 72%);
+        border-radius: 11px;
+      }
+      .target {
+        width: 160px;
+        height: 230px;
+        position: relative;
+        touch-action: none;
+        user-select: none;
+        cursor: grab;
+        display: grid;
+        place-items: center;
+      }
+      .art {
+        width: 100%;
+        height: 100%;
+        border-radius: 12px;
+        object-fit: fill;
+        pointer-events: none;
+        box-shadow: 0 16px 28px #0008;
+      }
+      .group {
+        border-top: 1px solid #34364a;
+        padding: 12px 0 4px;
+      }
+      .group:first-of-type {
+        border: 0;
+      }
+      .group label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 8px 0;
+        color: #dddce8;
+      }
+      .group .toggle {
+        font-weight: 700;
+        justify-content: flex-start;
+        color: white;
+      }
+      .group input[type='range'] {
+        width: 100%;
+        accent-color: #b39bee;
+        margin: 0 0 8px;
+      }
+      .group input[type='checkbox'] {
+        accent-color: #b39bee;
+        width: 18px;
+        height: 18px;
+      }
+      .group select,
+      .group input[type='color'] {
+        background: #242738;
+        border: 1px solid #4c4e63;
+        color: white;
+        border-radius: 6px;
+        padding: 5px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      button {
+        font: inherit;
+        font-weight: 650;
+        min-height: 44px;
+        border: 1px solid #4a4b62;
+        background: #272a3c;
+        border-radius: 8px;
+        color: white;
+        cursor: pointer;
+        padding: 8px 12px;
+      }
+      button.primary {
+        background: #b6a0ea;
+        color: #201632;
+        border-color: transparent;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid #dfcaff;
+        outline-offset: 3px;
+      }
+      textarea {
+        width: 100%;
+        height: 200px;
+        resize: vertical;
+        background: #10121b;
+        color: #e4d9fa;
+        border: 1px solid #34364a;
+        border-radius: 8px;
+        padding: 12px;
+        font:
+          12px/1.5 ui-monospace,
+          monospace;
+      }
+      #notice {
+        min-height: 21px;
+        font-size: 12px;
+        color: #b9a5e9;
+      }
+      .export {
+        margin-top: 20px;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #b7b6c7;
+        margin-top: 10px;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+        color: #b9a5e9;
+      }
+      a {
+        color: #c6b2f4;
+      }
+      @media (max-width: 720px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .preview {
+          min-height: 320px;
+        }
+        main {
+          padding: 20px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="eyebrow">PACKANIMATOR / 0.0.8 / DEVELOPER TOOLS</div>
+        <h1>Effects laboratory</h1>
+        <p>
+          Compose visual effects on a fictional collectible. Change the parameters, inspect the
+          motion, and export the configuration for your own application.
+        </p>
+      </header>
+      <div class="layout">
+        <section class="panel">
+          <h2>Live preview</h2>
+          <div class="preview">
+            <div class="target" id="target">
+              <img
+                class="art"
+                src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMjYwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImJnIj48c3RvcCBzdG9wLWNvbG9yPSIjZjRhYzYzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTQxZDQ4Ii8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyNjAiIHJ4PSIxMCIgZmlsbD0iIzU0MWQ0OCIvPjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSIxNjQiIGhlaWdodD0iMjQ0IiByeD0iNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWNkOWFiIi8+PHJlY3QgeD0iMTQiIHk9IjM2IiB3aWR0aD0iMTUyIiBoZWlnaHQ9IjE1MyIgcng9IjUiIGZpbGw9InVybCgjYmcpIi8+PGcgc3Ryb2tlPSIjZmZmIiBmaWxsPSJub25lIiBvcGFjaXR5PSIuMyI+PGNpcmNsZSBjeD0iOTAiIGN5PSIxMTAiIHI9IjYwIi8+PGNpcmNsZSBjeD0iOTAiIGN5PSIxMTAiIHI9IjUxIi8+PHBhdGggZD0iTTE1IDExMEgxNjVNOTAgMzdWMTg4Ii8+PC9nPjxwYXRoIGQ9Ik05MCAxNDUgNTggMTIxIDMwIDY1IDc1IDkzIDkwIDYzIDEwNCA5MyAxNTAgNjUgMTIyIDEyMSA5MCAxNDVaIiBmaWxsPSIjZmZkMThjIi8+PHBhdGggZD0iTTkwIDcwIDEwMyA5NiA4OCAxMTAgMTEwIDEzMyA5MCAxNTUgNzIgMTMxIDg5IDExMiA3NiA5NloiIGZpbGw9IiNmZmYwYmUiLz48ZyBmaWxsPSIjZjhlZGNmIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLHNhbnMtc2VyaWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjx0ZXh0IHg9IjkwIiB5PSIyNSIgZm9udC1zaXplPSI5IiBsZXR0ZXItc3BhY2luZz0iMiI+QVRMQVMgwrcgMDAxPC90ZXh0Pjx0ZXh0IHg9IjkwIiB5PSIyMTEiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPlBob2VuaXggRHJhZ29uPC90ZXh0Pjx0ZXh0IHg9IjkwIiB5PSIyMjkiIGZvbnQtc2l6ZT0iOCIgbGV0dGVyLXNwYWNpbmc9IjEiPkZJQ1RJT05BTCBDT0xMRUNUSUJMRTwvdGV4dD48dGV4dCB4PSI5MCIgeT0iMjQyIiBmb250LXNpemU9IjciPlJJUExBQiAvIDAwNTwvdGV4dD48L2c+PC9zdmc+"
+                alt="Phoenix Dragon fictional collectible"
+              />
+            </div>
+          </div>
+          <p>Move your pointer over the card or drag across it on a touchscreen.</p>
+          <div class="meta">
+            <span id="effects-count">0 effects</span><span id="fps">Starting…</span>
+          </div>
+          <div class="controls" style="margin-top: 14px">
+            <button id="pause">Disable preview effects</button
+            ><button id="reset">Restore defaults</button>
+          </div>
+          <div class="group">
+            <label class="toggle"
+              ><input type="checkbox" id="reduced" /> Preview reduced motion</label
+            >
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Effect controls</h2>
+          <div id="controls"></div>
+        </section>
+      </div>
+      <section class="panel export">
+        <h2>Export configuration</h2>
+        <p>
+          Copy this object into <code>new PackAnimator(root, options)</code> or assign it to a
+          connected <code>rip-pack</code> element's <code>config</code> property. Add your own card
+          artwork and pack settings.
+        </p>
+        <textarea
+          id="code"
+          readonly
+          aria-label="Generated JSON configuration"
+          spellcheck="false"
+        ></textarea>
+        <div class="controls">
+          <button class="primary" id="copy">Copy JSON</button><button id="save">Save JSON</button>
+        </div>
+        <div id="notice" role="status"></div>
+      </section>
+    </main>
+    <script>/*
 MIT License
 
 Copyright (c) 2026 Sherif Ramadan
@@ -25,130 +279,768 @@ SOFTWARE.
 */
 /** One native frame request for all queued library callbacks. Logical time excludes document-hidden time. */
 class FrameScheduler {
-  constructor({clock,document:doc=globalThis.document,onError=error=>{queueMicrotask(()=>{throw error;});}}={}) {
-    this.clock=clock??{now:()=>performance.now(),request:fn=>requestAnimationFrame(fn),cancel:id=>cancelAnimationFrame(id)};
-    this.doc=doc;this.onError=onError;this.queue=new Map();this.native=null;this.next=0;this.offset=0;this.hiddenAt=null;this.destroyed=false;
-    this.metrics={nativeFrames:0,callbacks:0};this.visibility=()=>this.setHidden(!!doc?.hidden);doc?.addEventListener('visibilitychange',this.visibility);this.visibility();
+  constructor({
+    clock,
+    document: doc = globalThis.document,
+    onError = (error) => {
+      queueMicrotask(() => {
+        throw error;
+      });
+    },
+  } = {}) {
+    this.clock = clock ?? {
+      now: () => performance.now(),
+      request: (fn) => requestAnimationFrame(fn),
+      cancel: (id) => cancelAnimationFrame(id),
+    };
+    this.doc = doc;
+    this.onError = onError;
+    this.queue = new Map();
+    this.native = null;
+    this.next = 0;
+    this.offset = 0;
+    this.hiddenAt = null;
+    this.destroyed = false;
+    this.metrics = { nativeFrames: 0, callbacks: 0 };
+    this.visibility = () => this.setHidden(!!doc?.hidden);
+    doc?.addEventListener('visibilitychange', this.visibility);
+    this.visibility();
   }
-  now(){return (this.hiddenAt??this.clock.now())-this.offset;}
-  get pending(){return this.queue.size;}
-  request(fn){if(this.destroyed)throw Error('FrameScheduler destroyed');if(typeof fn!=='function')throw TypeError('Frame callback required');const id=++this.next;this.queue.set(id,fn);this.schedule();return id;}
-  cancel(id){this.queue.delete(id);if(!this.queue.size&&this.native!==null){this.clock.cancel(this.native);this.native=null;}}
-  schedule(){if(this.destroyed||this.native!==null||this.hiddenAt!==null||!this.queue.size)return;this.native=this.clock.request(now=>this.tick(now));}
-  tick(now){this.native=null;if(this.destroyed||this.hiddenAt!==null)return;this.metrics.nativeFrames++;const ids=[...this.queue.keys()];for(const id of ids){const fn=this.queue.get(id);if(!fn)continue;this.queue.delete(id);this.metrics.callbacks++;try{fn(now-this.offset);}catch(error){this.onError(error);}}this.schedule();}
-  setHidden(hidden){if(hidden&&this.hiddenAt===null){this.hiddenAt=this.clock.now();if(this.native!==null)this.clock.cancel(this.native);this.native=null;}else if(!hidden&&this.hiddenAt!==null){this.offset+=this.clock.now()-this.hiddenAt;this.hiddenAt=null;this.schedule();}}
-  destroy(){if(this.destroyed)return;this.destroyed=true;this.doc?.removeEventListener('visibilitychange',this.visibility);if(this.native!==null)this.clock.cancel(this.native);this.native=null;this.queue.clear();}
+  now() {
+    return (this.hiddenAt ?? this.clock.now()) - this.offset;
+  }
+  get pending() {
+    return this.queue.size;
+  }
+  request(fn) {
+    if (this.destroyed) throw Error('FrameScheduler destroyed');
+    if (typeof fn !== 'function') throw TypeError('Frame callback required');
+    const id = ++this.next;
+    this.queue.set(id, fn);
+    this.schedule();
+    return id;
+  }
+  cancel(id) {
+    this.queue.delete(id);
+    if (!this.queue.size && this.native !== null) {
+      this.clock.cancel(this.native);
+      this.native = null;
+    }
+  }
+  schedule() {
+    if (this.destroyed || this.native !== null || this.hiddenAt !== null || !this.queue.size)
+      return;
+    this.native = this.clock.request((now) => this.tick(now));
+  }
+  tick(now) {
+    this.native = null;
+    if (this.destroyed || this.hiddenAt !== null) return;
+    this.metrics.nativeFrames++;
+    const ids = [...this.queue.keys()];
+    for (const id of ids) {
+      const fn = this.queue.get(id);
+      if (!fn) continue;
+      this.queue.delete(id);
+      this.metrics.callbacks++;
+      try {
+        fn(now - this.offset);
+      } catch (error) {
+        this.onError(error);
+      }
+    }
+    this.schedule();
+  }
+  setHidden(hidden) {
+    if (hidden && this.hiddenAt === null) {
+      this.hiddenAt = this.clock.now();
+      if (this.native !== null) this.clock.cancel(this.native);
+      this.native = null;
+    } else if (!hidden && this.hiddenAt !== null) {
+      this.offset += this.clock.now() - this.hiddenAt;
+      this.hiddenAt = null;
+      this.schedule();
+    }
+  }
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.doc?.removeEventListener('visibilitychange', this.visibility);
+    if (this.native !== null) this.clock.cancel(this.native);
+    this.native = null;
+    this.queue.clear();
+  }
 }
 let sharedFrames;
-function getFrameScheduler(){return sharedFrames??=new FrameScheduler();}
+function getFrameScheduler() {
+  return (sharedFrames ??= new FrameScheduler());
+}
 
 /** Renderer-independent physics, in seconds and arbitrary spatial units. */
-function integrateBody(body, dt, gravity=0) {
-  body.vy += gravity * dt; body.x += body.vx * dt; body.y += body.vy * dt;
-  body.angle = (body.angle ?? 0) + (body.spin ?? 0) * dt; return body;
+function integrateBody(body, dt, gravity = 0) {
+  body.vy += gravity * dt;
+  body.x += body.vx * dt;
+  body.y += body.vy * dt;
+  body.angle = (body.angle ?? 0) + (body.spin ?? 0) * dt;
+  return body;
 }
 class Spring {
-  constructor(value=0,{stiffness=120,damping=18}={}) { Object.assign(this,{value,velocity:0,target:value,stiffness,damping}); }
-  step(dt) { for(let remaining=Math.min(Math.max(dt,0),.25);remaining>0;) { const h=Math.min(remaining,1/120);this.velocity+=(this.stiffness*(this.target-this.value)-this.damping*this.velocity)*h;this.value+=this.velocity*h;remaining-=h; } return this.value; }
-  reset(value=0){this.value=this.target=value;this.velocity=0;}
+  constructor(value = 0, { stiffness = 120, damping = 18 } = {}) {
+    Object.assign(this, { value, velocity: 0, target: value, stiffness, damping });
+  }
+  step(dt) {
+    for (let remaining = Math.min(Math.max(dt, 0), 0.25); remaining > 0; ) {
+      const h = Math.min(remaining, 1 / 120);
+      this.velocity +=
+        (this.stiffness * (this.target - this.value) - this.damping * this.velocity) * h;
+      this.value += this.velocity * h;
+      remaining -= h;
+    }
+    return this.value;
+  }
+  reset(value = 0) {
+    this.value = this.target = value;
+    this.velocity = 0;
+  }
 }
 class Oscillator {
-  constructor({amplitude=5,frequency=.6,phase=0}={}){Object.assign(this,{amplitude,frequency,phase});}
-  sample(seconds){return this.amplitude*Math.sin(2*Math.PI*this.frequency*seconds+this.phase);}
+  constructor({ amplitude = 5, frequency = 0.6, phase = 0 } = {}) {
+    Object.assign(this, { amplitude, frequency, phase });
+  }
+  sample(seconds) {
+    return this.amplitude * Math.sin(2 * Math.PI * this.frequency * seconds + this.phase);
+  }
 }
 class FrameLoop {
-  constructor(update,{scheduler=getFrameScheduler()}={}){this.update=update;this.scheduler=scheduler;this.frame=null;this.running=false;this.paused=false;this.stats=this.fresh();}
-  fresh(){return {frames:0,elapsed:0,fps:0,averageUpdateMs:0};}
-  start(){if(this.running)return;this.running=true;this.paused=false;this.stats=this.fresh();this.last=this.scheduler.now();this.schedule();}
-  schedule(){if(!this.running||this.paused||this.frame!==null)return;this.frame=this.scheduler.request(now=>{this.frame=null;if(!this.running||this.paused)return;const raw=Math.max(0,(now-this.last)/1000);this.last=now;const stats=this.stats;const begin=performance.now();stats.elapsed+=raw;this.update(Math.min(.05,raw),stats.elapsed);if(this.stats!==stats)return;stats.frames++;stats.fps=stats.elapsed>0?stats.frames/stats.elapsed:0;stats.averageUpdateMs+=(performance.now()-begin-stats.averageUpdateMs)/stats.frames;this.schedule();});}
-  pause(){if(!this.running||this.paused)return;this.paused=true;if(this.frame!==null)this.scheduler.cancel(this.frame);this.frame=null;}
-  resume(){if(!this.running||!this.paused)return;this.paused=false;this.last=this.scheduler.now();this.schedule();}
-  stop(){this.running=false;this.paused=false;if(this.frame!==null)this.scheduler.cancel(this.frame);this.frame=null;}
+  constructor(update, { scheduler = getFrameScheduler() } = {}) {
+    this.update = update;
+    this.scheduler = scheduler;
+    this.frame = null;
+    this.running = false;
+    this.paused = false;
+    this.stats = this.fresh();
+  }
+  fresh() {
+    return { frames: 0, elapsed: 0, fps: 0, averageUpdateMs: 0 };
+  }
+  start() {
+    if (this.running) return;
+    this.running = true;
+    this.paused = false;
+    this.stats = this.fresh();
+    this.last = this.scheduler.now();
+    this.schedule();
+  }
+  schedule() {
+    if (!this.running || this.paused || this.frame !== null) return;
+    this.frame = this.scheduler.request((now) => {
+      this.frame = null;
+      if (!this.running || this.paused) return;
+      const raw = Math.max(0, (now - this.last) / 1000);
+      this.last = now;
+      const stats = this.stats;
+      const begin = performance.now();
+      stats.elapsed += raw;
+      this.update(Math.min(0.05, raw), stats.elapsed);
+      if (this.stats !== stats) return;
+      stats.frames++;
+      stats.fps = stats.elapsed > 0 ? stats.frames / stats.elapsed : 0;
+      stats.averageUpdateMs += (performance.now() - begin - stats.averageUpdateMs) / stats.frames;
+      this.schedule();
+    });
+  }
+  pause() {
+    if (!this.running || this.paused) return;
+    this.paused = true;
+    if (this.frame !== null) this.scheduler.cancel(this.frame);
+    this.frame = null;
+  }
+  resume() {
+    if (!this.running || !this.paused) return;
+    this.paused = false;
+    this.last = this.scheduler.now();
+    this.schedule();
+  }
+  stop() {
+    this.running = false;
+    this.paused = false;
+    if (this.frame !== null) this.scheduler.cancel(this.frame);
+    this.frame = null;
+  }
 }
 
-const fxClamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-const fxNumber=(v,f,min,max)=>fxClamp(Number.isFinite(v)?v:f,min,max);
-const fxColor=(v,f='#a78bfa')=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:f;
-const blankFrame=()=>({x:0,y:0,rx:0,ry:0,glow:0,glowColor:'#a78bfa',shine:0,hx:50,hy:50,particles:[]});
+const fxClamp = (v, min, max) => Math.max(min, Math.min(max, v));
+const fxNumber = (v, f, min, max) => fxClamp(Number.isFinite(v) ? v : f, min, max);
+const fxColor = (v, f = '#a78bfa') => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : f);
+const blankFrame = () => ({
+  x: 0,
+  y: 0,
+  rx: 0,
+  ry: 0,
+  glow: 0,
+  glowColor: '#a78bfa',
+  shine: 0,
+  hx: 50,
+  hy: 50,
+  particles: [],
+});
 /** Effects contribute to a fresh frame; only the renderer writes to the DOM. */
 class HoverEffect {
-  name='hover';
-  constructor({amplitude=4,frequency=.55,direction='vertical'}={}){this.wave=new Oscillator({amplitude:fxNumber(amplitude,4,0,40),frequency:fxNumber(frequency,.55,0,3)});this.direction=direction==='horizontal'?'horizontal':'vertical';}
-  update({elapsed,reduced},frame){if(!reduced)frame[this.direction==='horizontal'?'x':'y']+=this.wave.sample(elapsed);}
+  name = 'hover';
+  constructor({ amplitude = 4, frequency = 0.55, direction = 'vertical' } = {}) {
+    this.wave = new Oscillator({
+      amplitude: fxNumber(amplitude, 4, 0, 40),
+      frequency: fxNumber(frequency, 0.55, 0, 3),
+    });
+    this.direction = direction === 'horizontal' ? 'horizontal' : 'vertical';
+  }
+  update({ elapsed, reduced }, frame) {
+    if (!reduced) frame[this.direction === 'horizontal' ? 'x' : 'y'] += this.wave.sample(elapsed);
+  }
 }
 class GlowEffect {
-  name='glow';
-  constructor({color='#a78bfa',intensity=.65,pulse=true,frequency=.35}={}){this.color=fxColor(color);this.intensity=fxNumber(intensity,.65,0,1);this.pulse=!!pulse;this.wave=new Oscillator({amplitude:.2,frequency:fxNumber(frequency,.35,0,3)});}
-  update({elapsed,reduced},frame){frame.glowColor=this.color;frame.glow=this.intensity*(this.pulse&&!reduced?.8+this.wave.sample(elapsed):1);}
+  name = 'glow';
+  constructor({ color = '#a78bfa', intensity = 0.65, pulse = true, frequency = 0.35 } = {}) {
+    this.color = fxColor(color);
+    this.intensity = fxNumber(intensity, 0.65, 0, 1);
+    this.pulse = !!pulse;
+    this.wave = new Oscillator({ amplitude: 0.2, frequency: fxNumber(frequency, 0.35, 0, 3) });
+  }
+  update({ elapsed, reduced }, frame) {
+    frame.glowColor = this.color;
+    frame.glow = this.intensity * (this.pulse && !reduced ? 0.8 + this.wave.sample(elapsed) : 1);
+  }
 }
 class TiltEffect {
-  name='tilt';
-  constructor({stiffness=120,damping=18,maxX=10,maxY=12}={}){const options={stiffness:fxNumber(stiffness,120,1,400),damping:fxNumber(damping,18,1,60)};this.x=new Spring(0,options);this.y=new Spring(0,options);this.maxX=fxNumber(maxX,10,0,45);this.maxY=fxNumber(maxY,12,0,45);}
-  update({dt,pointer,reduced},frame){if(reduced)return;this.x.target=(.5-pointer.y)*2*this.maxX;this.y.target=(pointer.x-.5)*2*this.maxY;frame.rx+=this.x.step(dt);frame.ry+=this.y.step(dt);}
-  reset(){this.x.reset();this.y.reset();}
+  name = 'tilt';
+  constructor({ stiffness = 120, damping = 18, maxX = 10, maxY = 12 } = {}) {
+    const options = {
+      stiffness: fxNumber(stiffness, 120, 1, 400),
+      damping: fxNumber(damping, 18, 1, 60),
+    };
+    this.x = new Spring(0, options);
+    this.y = new Spring(0, options);
+    this.maxX = fxNumber(maxX, 10, 0, 45);
+    this.maxY = fxNumber(maxY, 12, 0, 45);
+  }
+  update({ dt, pointer, reduced }, frame) {
+    if (reduced) return;
+    this.x.target = (0.5 - pointer.y) * 2 * this.maxX;
+    this.y.target = (pointer.x - 0.5) * 2 * this.maxY;
+    frame.rx += this.x.step(dt);
+    frame.ry += this.y.step(dt);
+  }
+  reset() {
+    this.x.reset();
+    this.y.reset();
+  }
 }
 class HolographicEffect {
-  name='holographic';
-  constructor({intensity=.8}={}){this.intensity=fxNumber(intensity,.8,0,1);}
-  update({pointer,reduced},frame){frame.shine=this.intensity;frame.hx=reduced?50:pointer.x*100;frame.hy=reduced?50:pointer.y*100;}
+  name = 'holographic';
+  constructor({ intensity = 0.8 } = {}) {
+    this.intensity = fxNumber(intensity, 0.8, 0, 1);
+  }
+  update({ pointer, reduced }, frame) {
+    frame.shine = this.intensity;
+    frame.hx = reduced ? 50 : pointer.x * 100;
+    frame.hy = reduced ? 50 : pointer.y * 100;
+  }
 }
 class ParticleEffect {
-  name='particles';
-  constructor({count=14,color='#a78bfa',speed=.35,radius=1}={}){this.count=Math.round(fxNumber(count,14,0,40));this.color=fxColor(color);this.speed=fxNumber(speed,.35,0,2);this.radius=fxNumber(radius,1,.5,1.5);this.reset();}
-  reset(){this.bodies=Array.from({length:this.count},(_,i)=>{const a=i*2*Math.PI/this.count;return{x:Math.cos(a)*55*this.radius,y:Math.sin(a)*65*this.radius,vx:0,vy:0,phase:a};});}
-  update({dt,elapsed,reduced},frame){if(reduced)return;for(const p of this.bodies){const a=p.phase+elapsed*this.speed;const tx=Math.cos(a)*55*this.radius,ty=Math.sin(a)*65*this.radius;for(let rem=dt;rem>0;){const h=Math.min(rem,1/120);p.vx+=(45*(tx-p.x)-12*p.vx)*h;p.vy+=(45*(ty-p.y)-12*p.vy)*h;integrateBody(p,h);rem-=h;}frame.particles.push({x:50+p.x,y:50+p.y,color:this.color,opacity:.35+.55*(.5+.5*Math.sin(elapsed*2+p.phase))});}}
+  name = 'particles';
+  constructor({ count = 14, color = '#a78bfa', speed = 0.35, radius = 1 } = {}) {
+    this.count = Math.round(fxNumber(count, 14, 0, 40));
+    this.color = fxColor(color);
+    this.speed = fxNumber(speed, 0.35, 0, 2);
+    this.radius = fxNumber(radius, 1, 0.5, 1.5);
+    this.reset();
+  }
+  reset() {
+    this.bodies = Array.from({ length: this.count }, (_, i) => {
+      const a = (i * 2 * Math.PI) / this.count;
+      return {
+        x: Math.cos(a) * 55 * this.radius,
+        y: Math.sin(a) * 65 * this.radius,
+        vx: 0,
+        vy: 0,
+        phase: a,
+      };
+    });
+  }
+  update({ dt, elapsed, reduced }, frame) {
+    if (reduced) return;
+    for (const p of this.bodies) {
+      const a = p.phase + elapsed * this.speed;
+      const tx = Math.cos(a) * 55 * this.radius,
+        ty = Math.sin(a) * 65 * this.radius;
+      for (let rem = dt; rem > 0; ) {
+        const h = Math.min(rem, 1 / 120);
+        p.vx += (45 * (tx - p.x) - 12 * p.vx) * h;
+        p.vy += (45 * (ty - p.y) - 12 * p.vy) * h;
+        integrateBody(p, h);
+        rem -= h;
+      }
+      frame.particles.push({
+        x: 50 + p.x,
+        y: 50 + p.y,
+        color: this.color,
+        opacity: 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(elapsed * 2 + p.phase)),
+      });
+    }
+  }
 }
 /** Generic DOM renderer; pack mode preserves its existing flip/tilt layers. */
-function createFXRenderer(element,pack=false){
-  const style=element.style, saved=new Map();
-  const set=(key,val)=>{if(!saved.has(key))saved.set(key,[style.getPropertyValue(key),style.getPropertyPriority(key)]);style.setProperty(key,val);};
-  const base=style.transform;let layer=null,glow=null,holo=null,dots=[];
-  function ensure(){if(layer)return;const doc=element.ownerDocument;layer=doc.createElement('div');layer.setAttribute('aria-hidden','true');layer.dataset.paEffects='';Object.assign(layer.style,{position:'absolute',inset:'0',pointerEvents:'none',borderRadius:'inherit',zIndex:'4'});if(getComputedStyle(element).position==='static')set('position','relative');glow=doc.createElement('div');holo=doc.createElement('div');for(const child of [glow,holo]){Object.assign(child.style,{position:'absolute',inset:'0',borderRadius:'inherit',pointerEvents:'none'});layer.append(child);}element.append(layer);}
-  return {render(f){
-    if(pack){set('--float',`${f.y}px`);set('--pa-x',`${f.x}px`);set('--rx',`${f.rx}deg`);set('--ry',`${f.ry}deg`);set('--hx',`${f.hx}%`);set('--hy',`${f.hy}%`);set('--pa-shine',String(f.shine));}
-    else{set('transform',`${base&&base!=='none'?base+' ':''}translate(${f.x}px,${f.y}px) perspective(800px) rotateX(${f.rx}deg) rotateY(${f.ry}deg)`);}
-    if(f.glow||(!pack&&f.shine)||f.particles.length||layer){ensure();glow.style.boxShadow=f.glow?`0 0 ${12+f.glow*30}px ${f.glowColor}${Math.round(f.glow*210).toString(16).padStart(2,'0')}`:'none';glow.style.borderRadius='12px';holo.style.background=pack?'none':`radial-gradient(circle at ${f.hx}% ${f.hy}%,#fff9,transparent 45%),conic-gradient(from 35deg at ${f.hx}% ${f.hy}%,#d6a1fb33,#80d3e94a,#ffdc8133,#e8a5e844,#d6a1fb33)`;holo.style.mixBlendMode='screen';holo.style.opacity=pack?'0':String(f.shine);
-      while(dots.length<f.particles.length){const dot=element.ownerDocument.createElement('span');Object.assign(dot.style,{position:'absolute',width:'4px',height:'4px',borderRadius:'50%',transform:'translate(-50%,-50%)'});layer.append(dot);dots.push(dot);}while(dots.length>f.particles.length)dots.pop().remove();f.particles.forEach((p,i)=>Object.assign(dots[i].style,{left:`${p.x}%`,top:`${p.y}%`,background:p.color,boxShadow:`0 0 7px ${p.color}`,opacity:String(p.opacity)}));}
-  },clear(){layer?.remove();layer=glow=holo=null;dots=[];for(const [key,[value,priority]] of saved){if(value)style.setProperty(key,value,priority);else style.removeProperty(key);}saved.clear();}};
+function createFXRenderer(element, pack = false) {
+  const style = element.style,
+    saved = new Map();
+  const set = (key, val) => {
+    if (!saved.has(key))
+      saved.set(key, [style.getPropertyValue(key), style.getPropertyPriority(key)]);
+    style.setProperty(key, val);
+  };
+  const base = style.transform;
+  let layer = null,
+    glow = null,
+    holo = null,
+    dots = [];
+  function ensure() {
+    if (layer) return;
+    const doc = element.ownerDocument;
+    layer = doc.createElement('div');
+    layer.setAttribute('aria-hidden', 'true');
+    layer.dataset.paEffects = '';
+    Object.assign(layer.style, {
+      position: 'absolute',
+      inset: '0',
+      pointerEvents: 'none',
+      borderRadius: 'inherit',
+      zIndex: '4',
+    });
+    if (getComputedStyle(element).position === 'static') set('position', 'relative');
+    glow = doc.createElement('div');
+    holo = doc.createElement('div');
+    for (const child of [glow, holo]) {
+      Object.assign(child.style, {
+        position: 'absolute',
+        inset: '0',
+        borderRadius: 'inherit',
+        pointerEvents: 'none',
+      });
+      layer.append(child);
+    }
+    element.append(layer);
+  }
+  return {
+    render(f) {
+      if (pack) {
+        set('--float', `${f.y}px`);
+        set('--pa-x', `${f.x}px`);
+        set('--rx', `${f.rx}deg`);
+        set('--ry', `${f.ry}deg`);
+        set('--hx', `${f.hx}%`);
+        set('--hy', `${f.hy}%`);
+        set('--pa-shine', String(f.shine));
+      } else {
+        set(
+          'transform',
+          `${base && base !== 'none' ? base + ' ' : ''}translate(${f.x}px,${f.y}px) perspective(800px) rotateX(${f.rx}deg) rotateY(${f.ry}deg)`
+        );
+      }
+      if (f.glow || (!pack && f.shine) || f.particles.length || layer) {
+        ensure();
+        glow.style.boxShadow = f.glow
+          ? `0 0 ${12 + f.glow * 30}px ${f.glowColor}${Math.round(f.glow * 210)
+              .toString(16)
+              .padStart(2, '0')}`
+          : 'none';
+        glow.style.borderRadius = '12px';
+        holo.style.background = pack
+          ? 'none'
+          : `radial-gradient(circle at ${f.hx}% ${f.hy}%,#fff9,transparent 45%),conic-gradient(from 35deg at ${f.hx}% ${f.hy}%,#d6a1fb33,#80d3e94a,#ffdc8133,#e8a5e844,#d6a1fb33)`;
+        holo.style.mixBlendMode = 'screen';
+        holo.style.opacity = pack ? '0' : String(f.shine);
+        while (dots.length < f.particles.length) {
+          const dot = element.ownerDocument.createElement('span');
+          Object.assign(dot.style, {
+            position: 'absolute',
+            width: '4px',
+            height: '4px',
+            borderRadius: '50%',
+            transform: 'translate(-50%,-50%)',
+          });
+          layer.append(dot);
+          dots.push(dot);
+        }
+        while (dots.length > f.particles.length) dots.pop().remove();
+        f.particles.forEach((p, i) =>
+          Object.assign(dots[i].style, {
+            left: `${p.x}%`,
+            top: `${p.y}%`,
+            background: p.color,
+            boxShadow: `0 0 7px ${p.color}`,
+            opacity: String(p.opacity),
+          })
+        );
+      }
+    },
+    clear() {
+      layer?.remove();
+      layer = glow = holo = null;
+      dots = [];
+      for (const [key, [value, priority]] of saved) {
+        if (value) style.setProperty(key, value, priority);
+        else style.removeProperty(key);
+      }
+      saved.clear();
+    },
+  };
 }
 /** One logical loop per manager, multiplexed by the shared frame scheduler. */
 class EffectManager {
-  constructor(element,{reducedMotion='auto',pack=false,autoPointer=true,pauseOffscreen=true}={}){if(!element?.style)throw new TypeError('EffectManager requires an HTML element');this.element=element;this.effects=new Map();this.pointer={x:.5,y:.5};this.active=false;this.destroyed=false;this.visible=true;this.renderer=createFXRenderer(element,pack);this.media=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;this.reducedMotion=reducedMotion;this.loop=new FrameLoop((dt,t)=>this.render(dt,t));this.listeners=new AbortController();const signal=this.listeners.signal;
-    if(autoPointer){element.addEventListener('pointermove',e=>this.point(e),{signal});element.addEventListener('pointerdown',e=>{if(e.button===0){element.setPointerCapture?.(e.pointerId);this.point(e);}},{signal});for(const name of ['pointerleave','pointerup','pointercancel','lostpointercapture'])element.addEventListener(name,()=>this.center(),{signal});}
-    if(reducedMotion==='auto')this.media?.addEventListener('change',()=>this.sync(),{signal});if(pauseOffscreen&&typeof IntersectionObserver==='function'){this.observer=new IntersectionObserver(entries=>{if(this.destroyed)return;this.visible=entries.at(-1).isIntersecting;this.sync();});this.observer.observe(element);}}
-  get reduced(){return this.reducedMotion==='auto'?!!this.media?.matches:!!this.reducedMotion;}
-  get names(){return [...this.effects.keys()];}
-  use(effect){if(this.destroyed)throw new Error('EffectManager destroyed');if(!effect||typeof effect.name!=='string'||!effect.name||typeof effect.update!=='function')throw new TypeError('Effect requires name and update');const old=this.effects.get(effect.name);if(old===effect)return this;old?.destroy?.();this.effects.set(effect.name,effect);effect.reset?.();this.sync();return this;}
-  remove(name){const effect=this.effects.get(name);if(effect){this.effects.delete(name);effect.destroy?.();this.sync();}return this;}
-  setPointer(x,y){this.pointer={x:fxNumber(x,.5,0,1),y:fxNumber(y,.5,0,1)};if(this.active&&this.visible&&!this.loop.running)this.render(0,0);}
-  point(e){const b=this.element.getBoundingClientRect();if(b.width&&b.height)this.setPointer((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height);}
-  center(){this.setPointer(.5,.5);}
-  render(dt,elapsed){const frame=blankFrame(),context={dt,elapsed,pointer:{...this.pointer},reduced:this.reduced};for(const effect of this.effects.values())effect.update(context,frame);this.renderer.render(frame);return frame;}
-  sync(){if(!this.active||this.destroyed)return;if(!this.effects.size){this.loop.stop();this.renderer.clear();return;}if(this.reduced){this.loop.stop();this.render(0,0);}else if(!this.visible){this.loop.pause();}else if(!this.loop.running){this.render(0,0);this.loop.start();}else{this.loop.resume();this.render(0,this.loop.stats.elapsed);}}
-  start(){if(this.destroyed)return this;this.active=true;this.sync();return this;}
-  stop(){this.active=false;this.loop.stop();this.renderer.clear();return this;}
-  reset(){this.stop();this.pointer={x:.5,y:.5};for(const effect of this.effects.values())effect.reset?.();return this;}
-  destroy(){if(this.destroyed)return;this.stop();this.observer?.disconnect();this.listeners.abort();for(const effect of this.effects.values())effect.destroy?.();this.effects.clear();this.destroyed=true;}
+  constructor(
+    element,
+    { reducedMotion = 'auto', pack = false, autoPointer = true, pauseOffscreen = true } = {}
+  ) {
+    if (!element?.style) throw new TypeError('EffectManager requires an HTML element');
+    this.element = element;
+    this.effects = new Map();
+    this.pointer = { x: 0.5, y: 0.5 };
+    this.active = false;
+    this.destroyed = false;
+    this.visible = true;
+    this.renderer = createFXRenderer(element, pack);
+    this.media =
+      typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    this.reducedMotion = reducedMotion;
+    this.loop = new FrameLoop((dt, t) => this.render(dt, t));
+    this.listeners = new AbortController();
+    const signal = this.listeners.signal;
+    if (autoPointer) {
+      element.addEventListener('pointermove', (e) => this.point(e), { signal });
+      element.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (e.button === 0) {
+            element.setPointerCapture?.(e.pointerId);
+            this.point(e);
+          }
+        },
+        { signal }
+      );
+      for (const name of ['pointerleave', 'pointerup', 'pointercancel', 'lostpointercapture'])
+        element.addEventListener(name, () => this.center(), { signal });
+    }
+    if (reducedMotion === 'auto')
+      this.media?.addEventListener('change', () => this.sync(), { signal });
+    if (pauseOffscreen && typeof IntersectionObserver === 'function') {
+      this.observer = new IntersectionObserver((entries) => {
+        if (this.destroyed) return;
+        this.visible = entries.at(-1).isIntersecting;
+        this.sync();
+      });
+      this.observer.observe(element);
+    }
+  }
+  get reduced() {
+    return this.reducedMotion === 'auto' ? !!this.media?.matches : !!this.reducedMotion;
+  }
+  get names() {
+    return [...this.effects.keys()];
+  }
+  use(effect) {
+    if (this.destroyed) throw new Error('EffectManager destroyed');
+    if (
+      !effect ||
+      typeof effect.name !== 'string' ||
+      !effect.name ||
+      typeof effect.update !== 'function'
+    )
+      throw new TypeError('Effect requires name and update');
+    const old = this.effects.get(effect.name);
+    if (old === effect) return this;
+    old?.destroy?.();
+    this.effects.set(effect.name, effect);
+    effect.reset?.();
+    this.sync();
+    return this;
+  }
+  remove(name) {
+    const effect = this.effects.get(name);
+    if (effect) {
+      this.effects.delete(name);
+      effect.destroy?.();
+      this.sync();
+    }
+    return this;
+  }
+  setPointer(x, y) {
+    this.pointer = { x: fxNumber(x, 0.5, 0, 1), y: fxNumber(y, 0.5, 0, 1) };
+    if (this.active && this.visible && !this.loop.running) this.render(0, 0);
+  }
+  point(e) {
+    const b = this.element.getBoundingClientRect();
+    if (b.width && b.height)
+      this.setPointer((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
+  }
+  center() {
+    this.setPointer(0.5, 0.5);
+  }
+  render(dt, elapsed) {
+    const frame = blankFrame(),
+      context = { dt, elapsed, pointer: { ...this.pointer }, reduced: this.reduced };
+    for (const effect of this.effects.values()) effect.update(context, frame);
+    this.renderer.render(frame);
+    return frame;
+  }
+  sync() {
+    if (!this.active || this.destroyed) return;
+    if (!this.effects.size) {
+      this.loop.stop();
+      this.renderer.clear();
+      return;
+    }
+    if (this.reduced) {
+      this.loop.stop();
+      this.render(0, 0);
+    } else if (!this.visible) {
+      this.loop.pause();
+    } else if (!this.loop.running) {
+      this.render(0, 0);
+      this.loop.start();
+    } else {
+      this.loop.resume();
+      this.render(0, this.loop.stats.elapsed);
+    }
+  }
+  start() {
+    if (this.destroyed) return this;
+    this.active = true;
+    this.sync();
+    return this;
+  }
+  stop() {
+    this.active = false;
+    this.loop.stop();
+    this.renderer.clear();
+    return this;
+  }
+  reset() {
+    this.stop();
+    this.pointer = { x: 0.5, y: 0.5 };
+    for (const effect of this.effects.values()) effect.reset?.();
+    return this;
+  }
+  destroy() {
+    if (this.destroyed) return;
+    this.stop();
+    this.observer?.disconnect();
+    this.listeners.abort();
+    for (const effect of this.effects.values()) effect.destroy?.();
+    this.effects.clear();
+    this.destroyed = true;
+  }
 }
 
-const labDefaults={hover:{enabled:true,amplitude:4,frequency:.55,direction:'vertical'},glow:{enabled:true,color:'#a78bfa',intensity:.65,pulse:true,frequency:.35},tilt:{enabled:true,stiffness:120,damping:18,maxX:10,maxY:12},holographic:{enabled:true,intensity:.8},particles:{enabled:false,count:14,color:'#a78bfa',speed:.35,radius:1}};
-const labSpecs={hover:[['amplitude','Amplitude',0,25,1],['frequency','Frequency (Hz)',0,2,.05],['direction','Direction',['vertical','horizontal']]],glow:[['color','Color','color'],['intensity','Intensity',0,1,.05],['pulse','Pulse','checkbox'],['frequency','Pulse frequency (Hz)',0,2,.05]],tilt:[['stiffness','Stiffness',20,300,5],['damping','Damping',1,40,1],['maxX','X rotation (°)',0,35,1],['maxY','Y rotation (°)',0,35,1]],holographic:[['intensity','Intensity',0,1,.05]],particles:[['count','Particle count',0,40,1],['color','Color','color'],['speed','Orbit speed',0,2,.05],['radius','Orbit radius',.5,1.5,.05]]};
-const labClasses={hover:HoverEffect,glow:GlowEffect,tilt:TiltEffect,holographic:HolographicEffect,particles:ParticleEffect};
-const labTitles={hover:'Hover',glow:'Glow',tilt:'Spring tilt',holographic:'Holographic surface',particles:'Orbiting particles'};
-const lab$=id=>document.getElementById(id),labState=structuredClone(labDefaults),labManager=new EffectManager(lab$('target'),{pauseOffscreen:false});
-window.labManager=labManager;
-let labPaused=false;
-function labConfig(){const visualEffects={};for(const [key,{enabled,...settings}] of Object.entries(labState))visualEffects[key]=enabled?settings:false;return {reducedMotion:lab$('reduced').checked?true:'auto',effects:{hover:true,holographic:true},visualEffects};}
-function labExport(){lab$('code').value=JSON.stringify(labConfig(),null,2);lab$('effects-count').textContent=`${labManager.names.length} configured effects`;}
-function labApply(key){const {enabled,...options}=labState[key];if(enabled)labManager.use(new labClasses[key](options));else labManager.remove(key);labExport();}
-function labControls(){const container=lab$('controls');container.replaceChildren();for(const [key,specs] of Object.entries(labSpecs)){const group=document.createElement('div');group.className='group';const toggle=document.createElement('label');toggle.className='toggle';const on=document.createElement('input');on.type='checkbox';on.id=`fx-${key}-enabled`;on.checked=labState[key].enabled;on.onchange=()=>{labState[key].enabled=on.checked;labApply(key);};toggle.append(on,labTitles[key]);group.append(toggle);for(const [field,title,min,max,step] of specs){const label=document.createElement('label');const input=document.createElement(Array.isArray(min)?'select':'input');input.id=`fx-${key}-${field}`;label.htmlFor=input.id;label.append(title);const value=labState[key][field];if(Array.isArray(min)){for(const name of min){const option=document.createElement('option');option.value=option.textContent=name;input.append(option);}input.value=value;label.append(input);}else if(typeof min==='string'){input.type=min;if(min==='checkbox')input.checked=value;else input.value=value;label.append(input);}else{input.type='range';input.min=min;input.max=max;input.step=step;input.value=value;const output=document.createElement('output');output.value=value;output.htmlFor=input.id;label.append(output);input.addEventListener('input',()=>output.value=input.value);}group.append(label);if(typeof min==='number')group.append(input);input.addEventListener('input',()=>{labState[key][field]=input.type==='checkbox'?input.checked:input.type==='range'?Number(input.value):input.value;labApply(key);});}container.append(group);}}
-function labAll(){for(const key of Object.keys(labState))labApply(key);}
-labControls();labAll();labManager.start();
-lab$('reduced').onchange=()=>{labManager.reducedMotion=lab$('reduced').checked?true:'auto';labManager.sync();labExport();};
-lab$('pause').onclick=()=>{labPaused=!labPaused;if(labPaused)labManager.stop();else labManager.start();lab$('pause').textContent=labPaused?'Enable preview effects':'Disable preview effects';};
-lab$('reset').onclick=()=>{Object.assign(labState,structuredClone(labDefaults));lab$('reduced').checked=false;labManager.reducedMotion='auto';labManager.reset();labControls();labAll();labPaused=false;labManager.start();lab$('pause').textContent='Disable preview effects';};
-lab$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lab$('code').value);lab$('notice').textContent='Configuration copied.';}catch{lab$('code').focus();lab$('code').select();lab$('notice').textContent='Clipboard unavailable here. Select and copy the JSON manually.';}};
-lab$('save').onclick=()=>{const url=URL.createObjectURL(new Blob([lab$('code').value+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='packanimator-effects.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);lab$('notice').textContent='Configuration download requested.';};
-const labStats=setInterval(()=>{lab$('fps').textContent=labManager.loop.running?`${Math.round(labManager.loop.stats.fps)} fps · ${labManager.loop.stats.averageUpdateMs.toFixed(2)} ms update`:labPaused?'Disabled':labManager.reduced?'Reduced motion':'Idle';},300);
-window.addEventListener('pagehide',e=>{if(!e.persisted){clearInterval(labStats);labManager.destroy();}});
-</script></body></html>
+const labDefaults = {
+  hover: { enabled: true, amplitude: 4, frequency: 0.55, direction: 'vertical' },
+  glow: { enabled: true, color: '#a78bfa', intensity: 0.65, pulse: true, frequency: 0.35 },
+  tilt: { enabled: true, stiffness: 120, damping: 18, maxX: 10, maxY: 12 },
+  holographic: { enabled: true, intensity: 0.8 },
+  particles: { enabled: false, count: 14, color: '#a78bfa', speed: 0.35, radius: 1 },
+};
+const labSpecs = {
+  hover: [
+    ['amplitude', 'Amplitude', 0, 25, 1],
+    ['frequency', 'Frequency (Hz)', 0, 2, 0.05],
+    ['direction', 'Direction', ['vertical', 'horizontal']],
+  ],
+  glow: [
+    ['color', 'Color', 'color'],
+    ['intensity', 'Intensity', 0, 1, 0.05],
+    ['pulse', 'Pulse', 'checkbox'],
+    ['frequency', 'Pulse frequency (Hz)', 0, 2, 0.05],
+  ],
+  tilt: [
+    ['stiffness', 'Stiffness', 20, 300, 5],
+    ['damping', 'Damping', 1, 40, 1],
+    ['maxX', 'X rotation (°)', 0, 35, 1],
+    ['maxY', 'Y rotation (°)', 0, 35, 1],
+  ],
+  holographic: [['intensity', 'Intensity', 0, 1, 0.05]],
+  particles: [
+    ['count', 'Particle count', 0, 40, 1],
+    ['color', 'Color', 'color'],
+    ['speed', 'Orbit speed', 0, 2, 0.05],
+    ['radius', 'Orbit radius', 0.5, 1.5, 0.05],
+  ],
+};
+const labClasses = {
+  hover: HoverEffect,
+  glow: GlowEffect,
+  tilt: TiltEffect,
+  holographic: HolographicEffect,
+  particles: ParticleEffect,
+};
+const labTitles = {
+  hover: 'Hover',
+  glow: 'Glow',
+  tilt: 'Spring tilt',
+  holographic: 'Holographic surface',
+  particles: 'Orbiting particles',
+};
+const lab$ = (id) => document.getElementById(id),
+  labState = structuredClone(labDefaults),
+  labManager = new EffectManager(lab$('target'), { pauseOffscreen: false });
+window.labManager = labManager;
+let labPaused = false;
+function labConfig() {
+  const visualEffects = {};
+  for (const [key, { enabled, ...settings }] of Object.entries(labState))
+    visualEffects[key] = enabled ? settings : false;
+  return {
+    reducedMotion: lab$('reduced').checked ? true : 'auto',
+    effects: { hover: true, holographic: true },
+    visualEffects,
+  };
+}
+function labExport() {
+  lab$('code').value = JSON.stringify(labConfig(), null, 2);
+  lab$('effects-count').textContent = `${labManager.names.length} configured effects`;
+}
+function labApply(key) {
+  const { enabled, ...options } = labState[key];
+  if (enabled) labManager.use(new labClasses[key](options));
+  else labManager.remove(key);
+  labExport();
+}
+function labControls() {
+  const container = lab$('controls');
+  container.replaceChildren();
+  for (const [key, specs] of Object.entries(labSpecs)) {
+    const group = document.createElement('div');
+    group.className = 'group';
+    const toggle = document.createElement('label');
+    toggle.className = 'toggle';
+    const on = document.createElement('input');
+    on.type = 'checkbox';
+    on.id = `fx-${key}-enabled`;
+    on.checked = labState[key].enabled;
+    on.onchange = () => {
+      labState[key].enabled = on.checked;
+      labApply(key);
+    };
+    toggle.append(on, labTitles[key]);
+    group.append(toggle);
+    for (const [field, title, min, max, step] of specs) {
+      const label = document.createElement('label');
+      const input = document.createElement(Array.isArray(min) ? 'select' : 'input');
+      input.id = `fx-${key}-${field}`;
+      label.htmlFor = input.id;
+      label.append(title);
+      const value = labState[key][field];
+      if (Array.isArray(min)) {
+        for (const name of min) {
+          const option = document.createElement('option');
+          option.value = option.textContent = name;
+          input.append(option);
+        }
+        input.value = value;
+        label.append(input);
+      } else if (typeof min === 'string') {
+        input.type = min;
+        if (min === 'checkbox') input.checked = value;
+        else input.value = value;
+        label.append(input);
+      } else {
+        input.type = 'range';
+        input.min = min;
+        input.max = max;
+        input.step = step;
+        input.value = value;
+        const output = document.createElement('output');
+        output.value = value;
+        output.htmlFor = input.id;
+        label.append(output);
+        input.addEventListener('input', () => (output.value = input.value));
+      }
+      group.append(label);
+      if (typeof min === 'number') group.append(input);
+      input.addEventListener('input', () => {
+        labState[key][field] =
+          input.type === 'checkbox'
+            ? input.checked
+            : input.type === 'range'
+              ? Number(input.value)
+              : input.value;
+        labApply(key);
+      });
+    }
+    container.append(group);
+  }
+}
+function labAll() {
+  for (const key of Object.keys(labState)) labApply(key);
+}
+labControls();
+labAll();
+labManager.start();
+lab$('reduced').onchange = () => {
+  labManager.reducedMotion = lab$('reduced').checked ? true : 'auto';
+  labManager.sync();
+  labExport();
+};
+lab$('pause').onclick = () => {
+  labPaused = !labPaused;
+  if (labPaused) labManager.stop();
+  else labManager.start();
+  lab$('pause').textContent = labPaused ? 'Enable preview effects' : 'Disable preview effects';
+};
+lab$('reset').onclick = () => {
+  Object.assign(labState, structuredClone(labDefaults));
+  lab$('reduced').checked = false;
+  labManager.reducedMotion = 'auto';
+  labManager.reset();
+  labControls();
+  labAll();
+  labPaused = false;
+  labManager.start();
+  lab$('pause').textContent = 'Disable preview effects';
+};
+lab$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(lab$('code').value);
+    lab$('notice').textContent = 'Configuration copied.';
+  } catch {
+    lab$('code').focus();
+    lab$('code').select();
+    lab$('notice').textContent = 'Clipboard unavailable here. Select and copy the JSON manually.';
+  }
+};
+lab$('save').onclick = () => {
+  const url = URL.createObjectURL(
+    new Blob([lab$('code').value + '\n'], { type: 'application/json' })
+  );
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'packanimator-effects.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  lab$('notice').textContent = 'Configuration download requested.';
+};
+const labStats = setInterval(() => {
+  lab$('fps').textContent = labManager.loop.running
+    ? `${Math.round(labManager.loop.stats.fps)} fps · ${labManager.loop.stats.averageUpdateMs.toFixed(2)} ms update`
+    : labPaused
+      ? 'Disabled'
+      : labManager.reduced
+        ? 'Reduced motion'
+        : 'Idle';
+}, 300);
+window.addEventListener('pagehide', (e) => {
+  if (!e.persisted) {
+    clearInterval(labStats);
+    labManager.destroy();
+  }
+});
+</script>
+  </body>
+</html>

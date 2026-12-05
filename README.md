@@ -1,6 +1,10 @@
-# PackAnimator 0.1.0-alpha.1
+# PackAnimator 0.1.0-alpha.2
 
 Experimental framework-independent browser animation library. Predetermined fictional collectibles only; no payments, random selection or runtime dependencies. RipLab is the planned PHP reference application. MIT licensed (Copyright (c) 2026 Sherif Ramadan). This is a private release candidate pending final publication checks.
+
+## Pluggable foil surface rendering
+
+See [Renderer architecture and API](RENDERERS.md) for the new renderer factory, geometry snapshots and lifecycle. Compare the default and wireframe adapters in [the renderer laboratory](demo/renderer-lab.html) served over HTTP.
 
 ## Alpha integration and distribution
 
@@ -23,7 +27,7 @@ registerRipPack();
 
 For a page without a bundler, serve `dist/packanimator.browser.js` via HTTP and use `<script type="module" src="./dist/packanimator.browser.js"></script>`. This single-file ESM build includes the MIT notice and registers the component. Do not mix it with the modular browser entry in the same document: they contain separate scheduler and component identities. Standalone HTML demos remain available for direct offline use.
 
-Install locally using the generated tarball (`npm install ./packanimator-0.1.0-alpha.1.tgz`). The name has not been checked successfully against the registry and no package has been published. `private: true` intentionally blocks accidental publication; remove only after the release checklist is complete. `npm pack` creates a tarball without publishing it. The package tarball contains the library, declarations, browser bundle and legal documents; the separate source ZIP includes all labs, examples and tests.
+Install locally using the generated tarball (`npm install ./packanimator-0.1.0-alpha.2.tgz`). The name has not been checked successfully against the registry and no package has been published. `private: true` intentionally blocks accidental publication; remove only after the release checklist is complete. `npm pack` creates a tarball without publishing it. The package tarball contains the library, declarations, browser bundle and legal documents; the separate source ZIP includes all labs, examples and tests.
 
 ### Code quality
 
