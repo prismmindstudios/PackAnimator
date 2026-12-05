@@ -14,12 +14,22 @@ export class TearAudio {
     this.enabled=!!enabled;this.volume=audioClamp(volume,0,.5,.14);this.hold=audioClamp(hold,.008,.15,.045);
     this.attack=audioClamp(attack,.001,.05,.003);this.release=audioClamp(release,.002,.1,.012);
     this.highpass=audioClamp(highpass,60,1800,420);this.lowpass=audioClamp(lowpass,2000,12000,7500);this.brightness=audioClamp(brightness,0,4000,1800);this.texture=audioClamp(texture,0,1,.55);
-    this.context=null;this.source=null;this.grains=0;this.destroyed=false;this.lastParameters=null;
+    this.context=null;this.source=null;this.grains=0;this.destroyed=false;this.lastParameters=null;this.lastError=null;this.unlockAttempt=0;
   }
+  /** The current context state, or a diagnostic state when no context is available. */
+  get status() {
+    if(this.destroyed)return 'destroyed';
+    if(!this.enabled)return 'disabled';
+    if(this.lastError)return 'error';
+    if(!(globalThis.AudioContext||globalThis.webkitAudioContext))return 'unsupported';
+    return this.context?.state??'idle';
+  }
+  /** Call from a trusted input event. Never reject or bypass autoplay restrictions. */
   unlock() {
-    if(!this.enabled||this.destroyed)return;
+    if(!this.enabled||this.destroyed)return Promise.resolve(false);
+    const attempt=++this.unlockAttempt;this.lastError=null;
     try {
-      const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)return;
+      const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)return Promise.resolve(false);
       this.context??=new Audio({latencyHint:'interactive'});const a=this.context;
       if(!this.source) {
         const buffer=a.createBuffer(1,Math.ceil(a.sampleRate*3),a.sampleRate),d=buffer.getChannelData(0);
@@ -35,8 +45,23 @@ export class TearAudio {
         this.gain=a.createGain();this.gain.gain.value=0;
         this.source.connect(this.high).connect(this.low).connect(this.gain).connect(a.destination);this.source.start();
       }
-      if(a.state!=='running')a.resume().catch(()=>{});
-    }catch{/* Audio is optional. */}
+      if(a.state==='running')return Promise.resolve(true);
+      // Invoke resume synchronously in the gesture handler, before any await.
+      return a.resume().then(
+        ()=>this.context===a&&!this.destroyed&&this.enabled&&a.state==='running',
+        error=>{if(this.context===a&&!this.destroyed&&attempt===this.unlockAttempt)this.lastError=String(error);return false;}
+      );
+    }catch(error){
+      // A failed graph must not be reused. A later gesture can try again.
+      this.lastError=String(error);this.disposeGraph();return Promise.resolve(false);
+    }
+  }
+  disposeGraph(){
+    const context=this.context;
+    try{this.source?.stop();}catch{}
+    for(const node of [this.source,this.high,this.low,this.gain]){try{node?.disconnect();}catch{}}
+    this.context=null;this.source=this.high=this.low=this.gain=null;
+    try{context?.close().catch(()=>{});}catch{}
   }
   holdParam(param,t) {
     if(typeof param.cancelAndHoldAtTime==='function')param.cancelAndHoldAtTime(t);
@@ -53,5 +78,5 @@ export class TearAudio {
   grain(speed=120,segments=1){return this.modulate({speed,newSegments:segments},.12);}
   stop(){if(!this.gain||!this.context)return;const t=this.context.currentTime,g=this.gain.gain;this.holdParam(g,t);g.setTargetAtTime(0,t,this.release);}
   setEnabled(value){this.enabled=!!value;if(!this.enabled)this.stop();}
-  destroy(){this.setEnabled(false);this.destroyed=true;try{this.source?.stop();}catch{}for(const n of [this.source,this.high,this.low,this.gain])n?.disconnect();this.context?.close().catch(()=>{});this.context=null;this.source=this.high=this.low=this.gain=null;}
+  destroy(){if(this.destroyed)return;try{this.setEnabled(false);}catch(error){this.lastError=String(error);}finally{this.destroyed=true;this.disposeGraph();}}
 }

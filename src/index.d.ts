@@ -27,7 +27,7 @@ export class Spring {constructor(value?:number,options?:{stiffness?:number;dampi
 export class Oscillator {constructor(options?:{amplitude?:number;frequency?:number;phase?:number});sample(seconds:number):number}
 export interface FrameStats {frames:number;elapsed:number;fps:number;averageUpdateMs:number}
 export class FrameLoop {constructor(update:(dt:number,elapsed:number)=>void,options?:{scheduler?:FrameScheduler});readonly running:boolean;readonly paused:boolean;readonly stats:FrameStats;start():void;pause():void;resume():void;stop():void}
-export class TearAudio {constructor(options?:AudioOptions);readonly grains:number;readonly lastParameters:TearSoundParameters|null;unlock():void;update(input:TearInput):boolean;grain(speed?:number,segments?:number):boolean;stop():void;setEnabled(value:boolean):void;destroy():void}
+export class TearAudio {constructor(options?:AudioOptions);readonly grains:number;readonly lastParameters:TearSoundParameters|null;readonly status:AudioContextState|'interrupted'|'idle'|'disabled'|'destroyed'|'unsupported'|'error';readonly lastError:string|null;unlock():Promise<boolean>;update(input:TearInput):boolean;grain(speed?:number,segments?:number):boolean;stop():void;setEnabled(value:boolean):void;destroy():void}
 
 export interface EffectContext {dt:number;elapsed:number;pointer:{x:number;y:number};reduced:boolean}
 export interface EffectFrame {x:number;y:number;rx:number;ry:number;glow:number;glowColor:string;shine:number;hx:number;hy:number;particles:{x:number;y:number;color:string;opacity:number}[]}
