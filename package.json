@@ -67,7 +67,9 @@
     "format": "prettier --write \"src/**/*.{js,css,ts}\" \"demo/**/*.{js,html}\" \"scripts/*.js\" \"tests/*.js\" eslint.config.js package.json",
     "format:check": "prettier --check \"src/**/*.{js,css,ts}\" \"demo/**/*.{js,html}\" \"scripts/*.js\" \"tests/*.js\" eslint.config.js package.json",
     "check:types": "tsc --noEmit --strict --lib es2022,dom src/*.d.ts tests/types-smoke.ts --module nodenext --moduleResolution nodenext",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "format:tests": "bash scripts/format-tests.sh --write",
+    "format:tests:check": "bash scripts/format-tests.sh --check"
   },
   "engines": {
     "node": ">=18"
