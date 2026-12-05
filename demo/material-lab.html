@@ -1,10 +1,275 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PackAnimator | Material & Acoustics Lab</title>
-<style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#10121b;color:#f1eef8;font:15px system-ui,sans-serif}a{color:#bcb0f6}header,main{max-width:1120px;margin:auto;padding:22px}header{padding-bottom:0}h1{font-size:clamp(24px,4vw,36px);margin:8px 0}h2{font-size:19px;margin:0 0 12px}p{color:#b8bbcd;line-height:1.55}small,.hint{color:#b8bbcd;font-size:12px}.kicker{color:#b5a5f5;font-size:11px;letter-spacing:2px;text-transform:uppercase}.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px}.panel{background:#191c29;border:1px solid #34384a;border-radius:14px;padding:18px;min-width:0}.controls{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field{display:grid;gap:6px;min-width:0}.field label{display:flex;justify-content:space-between;gap:8px;font-size:13px}.field output{color:#c7baf9;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#b5a5f5}select,button,textarea{font:inherit;background:#25283b;border:1px solid #484b63;border-radius:8px;padding:10px;color:#f1eef8}button{cursor:pointer}button.primary{background:#baabf8;color:#151329;font-weight:650}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #c7baf9;outline-offset:3px}button:disabled{opacity:.5;cursor:default}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}textarea{width:100%;font:12px ui-monospace,monospace;resize:vertical;min-height:170px}canvas{width:100%;height:115px;display:block;background:#10121b;border:1px solid #34384a;border-radius:8px}.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.metric{background:#10121b;border-radius:8px;padding:10px}.metric strong{display:block;font-size:17px;margin-top:4px;font-variant-numeric:tabular-nums}.pack{min-height:350px}rip-pack{background:#10121b}.wide{grid-column:1/-1}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}@media(max-width:760px){.grid{grid-template-columns:1fr}header,main{padding:15px}.panel{padding:14px}}@media(max-width:360px){.controls,.readouts{grid-template-columns:1fr}}
-</style></head><body><header><nav><a href="index.html">Pack demo</a><a href="effects-lab.html">Effects</a><a href="timeline-lab.html">Timeline</a></nav><div class="kicker" style="margin-top:20px">PackAnimator / v0.0.10</div><h1>Material & Acoustics Laboratory</h1><p>Explore how wrappers bend, reflect light and sound. Compare repeatable synthetic gestures or tear the live pack yourself. All profiles are artistic approximations.</p></header>
-<main class="grid"><section class="panel"><h2>01 / Material properties</h2><label for="preset">Material preset</label> <select id="preset"><option value="foil">Metallic foil</option><option value="paper">Paper</option><option value="plastic">Plastic film</option><option value="cardboard">Cardboard</option></select><p class="hint">Resistance above 1 requires repeated traversal; it does not measure physical pressure. Apply settings to reset the live pack.</p><div class="controls" id="material-controls"></div><h2 style="margin-top:24px">02 / Acoustic shaping</h2><div class="controls" id="audio-controls"></div><div class="actions"><button id="apply" class="primary">Apply settings to pack</button><button id="defaults">Restore preset</button></div><p id="apply-status" role="status" class="hint">Default foil loaded.</p></section>
-<section class="panel pack"><h2>03 / Live wrapper</h2><p class="hint">Enable sound in the pack, then swipe the seam. For tougher materials, swipe back and forth. Controls take effect when applied.</p><rip-pack id="material-pack" heading="Material test specimen"></rip-pack></section>
-<section class="panel"><h2>04 / Repeatable audio tests</h2><p class="hint">These buttons play a simulated gesture using the same TearAudio module. The rapid test sends a large single update; the paused test contains a silent gap. Sound starts only on request.</p><div class="actions"><button id="slow">Slow tear</button><button id="fast">Rapid tear</button><button id="paused">Pause & resume</button><button id="stop">Stop</button></div><canvas id="wave" width="640" height="180" aria-label="Live audio waveform"></canvas><div class="readouts"><div class="metric"><small>Gain target</small><strong id="level">—</strong></div><div class="metric"><small>Low-pass target</small><strong id="cutoff">—</strong></div><div class="metric"><small>Hold</small><strong id="hold">—</strong></div></div><p id="audio-status" role="status" class="hint">Audio idle. Values report synthesis targets, not measured hardware latency.</p></section>
-<section class="panel"><h2>05 / Configuration export</h2><p class="hint">Pass this object into a PackAnimator or rip-pack configuration. The material settings are shared by the live wrapper and acoustic tests.</p><textarea id="code" rows="16" readonly aria-label="JSON configuration"></textarea><div class="actions"><button id="copy">Copy JSON</button><button id="download">Save JSON</button></div><p id="export-status" class="hint" role="status"></p></section></main>
-<script type="module" src="material-lab.js"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PackAnimator | Material & Acoustics Lab</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #10121b;
+        color: #f1eef8;
+        font:
+          15px system-ui,
+          sans-serif;
+      }
+      a {
+        color: #bcb0f6;
+      }
+      header,
+      main {
+        max-width: 1120px;
+        margin: auto;
+        padding: 22px;
+      }
+      header {
+        padding-bottom: 0;
+      }
+      h1 {
+        font-size: clamp(24px, 4vw, 36px);
+        margin: 8px 0;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0 0 12px;
+      }
+      p {
+        color: #b8bbcd;
+        line-height: 1.55;
+      }
+      small,
+      .hint {
+        color: #b8bbcd;
+        font-size: 12px;
+      }
+      .kicker {
+        color: #b5a5f5;
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 18px;
+      }
+      .panel {
+        background: #191c29;
+        border: 1px solid #34384a;
+        border-radius: 14px;
+        padding: 18px;
+        min-width: 0;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+      }
+      .field label {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 13px;
+      }
+      .field output {
+        color: #c7baf9;
+        font-variant-numeric: tabular-nums;
+      }
+      input[type='range'] {
+        width: 100%;
+        accent-color: #b5a5f5;
+      }
+      select,
+      button,
+      textarea {
+        font: inherit;
+        background: #25283b;
+        border: 1px solid #484b63;
+        border-radius: 8px;
+        padding: 10px;
+        color: #f1eef8;
+      }
+      button {
+        cursor: pointer;
+      }
+      button.primary {
+        background: #baabf8;
+        color: #151329;
+        font-weight: 650;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #c7baf9;
+        outline-offset: 3px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+      textarea {
+        width: 100%;
+        font:
+          12px ui-monospace,
+          monospace;
+        resize: vertical;
+        min-height: 170px;
+      }
+      canvas {
+        width: 100%;
+        height: 115px;
+        display: block;
+        background: #10121b;
+        border: 1px solid #34384a;
+        border-radius: 8px;
+      }
+      .readouts {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .metric {
+        background: #10121b;
+        border-radius: 8px;
+        padding: 10px;
+      }
+      .metric strong {
+        display: block;
+        font-size: 17px;
+        margin-top: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .pack {
+        min-height: 350px;
+      }
+      rip-pack {
+        background: #10121b;
+      }
+      .wide {
+        grid-column: 1/-1;
+      }
+      nav {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      @media (max-width: 760px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        header,
+        main {
+          padding: 15px;
+        }
+        .panel {
+          padding: 14px;
+        }
+      }
+      @media (max-width: 360px) {
+        .controls,
+        .readouts {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="index.html">Pack demo</a><a href="effects-lab.html">Effects</a
+        ><a href="timeline-lab.html">Timeline</a>
+      </nav>
+      <div class="kicker" style="margin-top: 20px">PackAnimator / v0.0.10</div>
+      <h1>Material & Acoustics Laboratory</h1>
+      <p>
+        Explore how wrappers bend, reflect light and sound. Compare repeatable synthetic gestures or
+        tear the live pack yourself. All profiles are artistic approximations.
+      </p>
+    </header>
+    <main class="grid">
+      <section class="panel">
+        <h2>01 / Material properties</h2>
+        <label for="preset">Material preset</label>
+        <select id="preset">
+          <option value="foil">Metallic foil</option>
+          <option value="paper">Paper</option>
+          <option value="plastic">Plastic film</option>
+          <option value="cardboard">Cardboard</option>
+        </select>
+        <p class="hint">
+          Resistance above 1 requires repeated traversal; it does not measure physical pressure.
+          Apply settings to reset the live pack.
+        </p>
+        <div class="controls" id="material-controls"></div>
+        <h2 style="margin-top: 24px">02 / Acoustic shaping</h2>
+        <div class="controls" id="audio-controls"></div>
+        <div class="actions">
+          <button id="apply" class="primary">Apply settings to pack</button
+          ><button id="defaults">Restore preset</button>
+        </div>
+        <p id="apply-status" role="status" class="hint">Default foil loaded.</p>
+      </section>
+      <section class="panel pack">
+        <h2>03 / Live wrapper</h2>
+        <p class="hint">
+          Enable sound in the pack, then swipe the seam. For tougher materials, swipe back and
+          forth. Controls take effect when applied.
+        </p>
+        <rip-pack id="material-pack" heading="Material test specimen"></rip-pack>
+      </section>
+      <section class="panel">
+        <h2>04 / Repeatable audio tests</h2>
+        <p class="hint">
+          These buttons play a simulated gesture using the same TearAudio module. The rapid test
+          sends a large single update; the paused test contains a silent gap. Sound starts only on
+          request.
+        </p>
+        <div class="actions">
+          <button id="slow">Slow tear</button><button id="fast">Rapid tear</button
+          ><button id="paused">Pause & resume</button><button id="stop">Stop</button>
+        </div>
+        <canvas id="wave" width="640" height="180" aria-label="Live audio waveform"></canvas>
+        <div class="readouts">
+          <div class="metric"><small>Gain target</small><strong id="level">—</strong></div>
+          <div class="metric"><small>Low-pass target</small><strong id="cutoff">—</strong></div>
+          <div class="metric"><small>Hold</small><strong id="hold">—</strong></div>
+        </div>
+        <p id="audio-status" role="status" class="hint">
+          Audio idle. Values report synthesis targets, not measured hardware latency.
+        </p>
+      </section>
+      <section class="panel">
+        <h2>05 / Configuration export</h2>
+        <p class="hint">
+          Pass this object into a PackAnimator or rip-pack configuration. The material settings are
+          shared by the live wrapper and acoustic tests.
+        </p>
+        <textarea id="code" rows="16" readonly aria-label="JSON configuration"></textarea>
+        <div class="actions">
+          <button id="copy">Copy JSON</button><button id="download">Save JSON</button>
+        </div>
+        <p id="export-status" class="hint" role="status"></p>
+      </section>
+    </main>
+    <script type="module" src="material-lab.js"></script>
+  </body>
+</html>
