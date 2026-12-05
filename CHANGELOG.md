@@ -1,0 +1,47 @@
+# Changelog
+
+## 0.1.0-alpha.1 (release candidate)
+- Adopt MIT licensing with copyright notice for Sherif Ramadan; add inclusive governance and security documents.
+- Split SSR-safe root, explicit browser component and auto-registering browser entry. Direct imports of `src/rip-pack.js` now require explicit registration.
+- Add typed package subpaths, a self-contained ESM browser bundle and npm package allowlist. Keep private until release gates are met.
+- Add ESLint, Prettier, EditorConfig and quality CI configuration; full formatting baseline and registry validation pending.
+- Add documentation hub, API reference, architecture notes, provenance review and release checklist.
+- Add packaging and registration regression tests. No changes to the physics, effects, materials, audio, timeline or scheduler algorithms.
+
+## 0.0.11
+- Add shared FrameScheduler for effects, reveal timelines and foil debris, with document visibility suspension and idle cleanup.
+- Add off-screen effect suspension using IntersectionObserver, with phase-preserving pause/resume and opt-out.
+- Avoid rebuilding tear geometry when no new segments tear; retain synchronous audio and gesture logic.
+- Add bounded frame diagnostics and standalone Performance Laboratory with stress tests, histogram, gesture timing, optional heap estimates and JSON export.
+- Add a Chromium/Firefox/WebKit CI matrix and scheduler, visibility, cleanup and portable touch tests.
+- Preserve the material profiles, audio synthesis, spring and body mathematics, and presentation strategies.
+
+## 0.0.10
+- Add material presets and validated overrides for foil, paper, plastic and cardboard.
+- Add traversal-based tear effort, configurable curl, roughness and reflection. Preserve default foil gestures.
+- Refine continuous noise with smoothly compressed velocity, adjustable filters and a bounded coverage-dependent hold.
+- Add standalone Material & Acoustics Laboratory with live preview, waveform, synthetic gesture tests and JSON export.
+- Add five Node unit tests and three Chromium browser tests. Preserve physics, effects, timeline and presentation modules unchanged.
+- Extend public exports and TypeScript declarations.
+
+## 0.0.9
+- Add renderer-independent Timeline with millisecond tracks, cues, five easing functions, overlap, pause/resume, cancellation and replay.
+- Replace reveal timers with timeline cues; cancel on reset/destroy.
+- Add CardPresentation with showcase, stack, fan and grid selectors and a setLayout API.
+- Add standalone timeline laboratory with playback controls, easing and reduced motion.
+- Preserve physics, effects and audio modules byte-for-byte; add 7 unit and 3 browser tests.
+- Add exports and TypeScript declarations for timeline and presentation APIs.
+
+## 0.0.8
+- Add EffectManager with named plugins and shared frame loop per target.
+- Add hover, glow, tilt, holographic and orbiting particle effects.
+- Integrate effects into PackAnimator and rip-pack, with JSON visualEffects settings and plugin lifecycle methods.
+- Add standalone developer laboratory with live editing and configuration export.
+- Preserve v0.0.7 tearing audio and physics primitives unchanged; preserve default hover parameters.
+- Add effect unit tests, plugin and laboratory browser tests, and public TypeScript declarations.
+
+## 0.0.7
+- Continuous gesture-reactive audio in place of noise grains.
+
+## 0.0.6
+- Web Component, reusable physics and gesture-reactive granular audio.

@@ -1,0 +1,57 @@
+/** Continuous, gesture-modulated noise. No DOM or runtime dependencies. */
+const audioClamp=(v,min,max,fallback)=>Math.max(min,Math.min(max,Number.isFinite(v)?v:fallback));
+/** Smoothly saturating speed response with bounded spectral brightness and a coverage-dependent tail. */
+export function tearSoundParameters({speed=0,newSegments=0,totalSegments=48}={},options={}) {
+  const rate=audioClamp(speed,0,1e6,0), velocity=rate/(rate+420);
+  const coverage=audioClamp(newSegments/Math.max(1,totalSegments),0,1,0);
+  const level=audioClamp(options.volume,0,.5,.14)*(.22+.63*Math.sqrt(velocity)+.1*Math.sqrt(coverage));
+  const hold=audioClamp(options.hold,.008,.15,.045)+.055*Math.sqrt(coverage)*velocity;
+  const lowpass=audioClamp(options.lowpass,2000,12000,7500), brightness=audioClamp(options.brightness,0,4000,1800);
+  return {level:newSegments>0?level:0,hold,cutoff:lowpass*(.73+.27*velocity)+brightness*velocity};
+}
+export class TearAudio {
+  constructor({enabled=false,volume=.14,hold=.045,attack=.003,release=.012,highpass=420,lowpass=7500,brightness=1800,texture=.55}={}) {
+    this.enabled=!!enabled;this.volume=audioClamp(volume,0,.5,.14);this.hold=audioClamp(hold,.008,.15,.045);
+    this.attack=audioClamp(attack,.001,.05,.003);this.release=audioClamp(release,.002,.1,.012);
+    this.highpass=audioClamp(highpass,60,1800,420);this.lowpass=audioClamp(lowpass,2000,12000,7500);this.brightness=audioClamp(brightness,0,4000,1800);this.texture=audioClamp(texture,0,1,.55);
+    this.context=null;this.source=null;this.grains=0;this.destroyed=false;this.lastParameters=null;
+  }
+  unlock() {
+    if(!this.enabled||this.destroyed)return;
+    try {
+      const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)return;
+      this.context??=new Audio({latencyHint:'interactive'});const a=this.context;
+      if(!this.source) {
+        const buffer=a.createBuffer(1,Math.ceil(a.sampleRate*3),a.sampleRate),d=buffer.getChannelData(0);
+        let texture=1,target=1,next=0;const smoothing=1-Math.exp(-1/(a.sampleRate*.0015));
+        for(let i=0;i<d.length;i++) {
+          if(i>=next){target=1-this.texture*.65*Math.random();next=i+Math.round(a.sampleRate*(.002+Math.random()*.010));}
+          texture+=(target-texture)*smoothing;
+          d[i]=(Math.random()*2-1)*texture*Math.min(1,i/64,(d.length-1-i)/64);
+        }
+        this.source=a.createBufferSource();this.source.buffer=buffer;this.source.loop=true;
+        this.high=a.createBiquadFilter();this.high.type='highpass';this.high.frequency.value=this.highpass;this.high.Q.value=.4;
+        this.low=a.createBiquadFilter();this.low.type='lowpass';this.low.frequency.value=Math.min(this.lowpass,a.sampleRate*.45);this.low.Q.value=.4;
+        this.gain=a.createGain();this.gain.gain.value=0;
+        this.source.connect(this.high).connect(this.low).connect(this.gain).connect(a.destination);this.source.start();
+      }
+      if(a.state!=='running')a.resume().catch(()=>{});
+    }catch{/* Audio is optional. */}
+  }
+  holdParam(param,t) {
+    if(typeof param.cancelAndHoldAtTime==='function')param.cancelAndHoldAtTime(t);
+    else {const value=param.value;param.cancelScheduledValues(t);param.setValueAtTime(value,t);}
+  }
+  update(input={}) {if(!(input.newSegments>0))return false;return this.modulate(input);}
+  modulate(input,overrideHold) {
+    const a=this.context;if(!this.enabled||!this.source||!a||a.state!=='running')return false;
+    const p=tearSoundParameters(input,this);const t=a.currentTime,g=this.gain.gain;
+    this.holdParam(g,t);g.setTargetAtTime(p.level,t,this.attack);g.setTargetAtTime(0,t+(overrideHold??p.hold),this.release);
+    const cutoff=this.low.frequency;this.holdParam(cutoff,t);cutoff.setTargetAtTime(Math.min(a.sampleRate*.45,p.cutoff),t,.012);
+    this.lastParameters=p;this.grains++;return true;
+  }
+  grain(speed=120,segments=1){return this.modulate({speed,newSegments:segments},.12);}
+  stop(){if(!this.gain||!this.context)return;const t=this.context.currentTime,g=this.gain.gain;this.holdParam(g,t);g.setTargetAtTime(0,t,this.release);}
+  setEnabled(value){this.enabled=!!value;if(!this.enabled)this.stop();}
+  destroy(){this.setEnabled(false);this.destroyed=true;try{this.source?.stop();}catch{}for(const n of [this.source,this.high,this.low,this.gain])n?.disconnect();this.context?.close().catch(()=>{});this.context=null;this.source=this.high=this.low=this.gain=null;}
+}

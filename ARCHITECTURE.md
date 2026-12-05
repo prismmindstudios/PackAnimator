@@ -1,0 +1,26 @@
+# PackAnimator architecture — alpha.1
+
+## Boundaries
+
+- Core entry (`src/index.js`): import-safe in Node and browsers; no registration side effect. DOM-dependent operations still need a browser.
+- Browser entry (`src/browser.js`): registers the native `rip-pack` element. `src/rip-pack.js` is browser-only but does not register until asked.
+- Controller (`pack-animator.js`): gesture state, seam geometry, reveal orchestration and DOM/SVG updates. The renderer and gesture logic are still coupled; the planned renderer abstraction is not part of this alpha.
+- Physics, timeline, scheduler, materials and acoustic parameter mapping: reusable numeric and scheduling primitives. A custom clock enables deterministic timeline/scheduler tests. Browser Web Audio is required for audio playback.
+- Effects and presentation: composable effects share a frame loop, but EffectManager and CardPresentation require DOM containers. Core default renderer is SVG/CSS; no WebGL requirement.
+- Host: provides predetermined card records and controls application state. No selection, payment or valuation functionality is included.
+
+## Lifecycle and compatibility
+
+Mount the component, assign configuration, register custom effects, then listen to the event lifecycle. Reconfiguration remounts the controller, so custom effects need to be added again. Reset cancels the reveal timeline and clears particles and tear progress. Disconnect destroys the controller. The shared scheduler pauses on hidden documents and uses logical time; native audio and CSS clocks are separate. Off-screen suspension affects sustained effects, not finite reveals. Consumers should call destroy on standalone controllers and managers.
+
+The component uses static internal HTML and CSS and puts card names into textContent. Host-supplied artwork URLs may cause network requests; only use trusted URLs or validate against application policy. Inline style and script usage may need CSP adaptation. The library does not provide telemetry or choose collectible outcomes.
+
+## Review findings and follow-up
+
+- Fixed import-time use of HTMLElement/customElements on the root entry. Component-only imports still require the browser; SSR hosts must load them on the client.
+- Preserve the existing algorithms rather than mixing this package change with a physics refactor. Verify byte identity against 0.0.11 for physics, audio, effects, timeline, material, presentation, scheduler and diagnostics modules.
+- Current seam is horizontal and geometry/rendering remain coupled. Future renderer interface and freeform tearing should be separate reviewed releases.
+- Shared scheduler remains a module-instance singleton. Do not mix the standalone browser bundle and modular build on the same page.
+- Existing controller constructors assume valid markup and some invalid options can fail during mounting. A comprehensive malformed-input, lifecycle and accessibility audit remains needed.
+- Existing compact source is formatting debt. Run the formatter in an isolated change; rebuild all distributions and rerun tests before merging.
+- No claim of full security, WCAG compliance or production readiness is made. Cross-browser and real-device checks remain release gates.

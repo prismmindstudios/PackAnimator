@@ -1,0 +1,116 @@
+{
+  "name": "packanimator",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./browser": {
+      "types": "./src/browser.d.ts",
+      "import": "./src/browser.js"
+    },
+    "./component": {
+      "types": "./src/rip-pack.d.ts",
+      "import": "./src/rip-pack.js"
+    },
+    "./physics": {
+      "types": "./src/physics.d.ts",
+      "import": "./src/physics.js"
+    },
+    "./audio": {
+      "types": "./src/tear-audio.d.ts",
+      "import": "./src/tear-audio.js"
+    },
+    "./controller": {
+      "types": "./src/pack-animator.d.ts",
+      "import": "./src/pack-animator.js"
+    },
+    "./effects": {
+      "types": "./src/effects.d.ts",
+      "import": "./src/effects.js"
+    },
+    "./timeline": {
+      "types": "./src/timeline.d.ts",
+      "import": "./src/timeline.js"
+    },
+    "./presentation": {
+      "types": "./src/presentation.d.ts",
+      "import": "./src/presentation.js"
+    },
+    "./materials": {
+      "types": "./src/materials.d.ts",
+      "import": "./src/materials.js"
+    },
+    "./scheduler": {
+      "types": "./src/scheduler.d.ts",
+      "import": "./src/scheduler.js"
+    },
+    "./diagnostics": {
+      "types": "./src/diagnostics.d.ts",
+      "import": "./src/diagnostics.js"
+    },
+    "./style.css": "./src/pack-animator.css",
+    "./bundle": {
+      "types": "./src/browser.d.ts",
+      "import": "./dist/packanimator.browser.js"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test tests/*.test.js && python3 -m unittest discover -s tests -v",
+    "test:unit": "node --test tests/*.test.js",
+    "test:browser": "python3 -m unittest discover -s tests -v",
+    "lint": "eslint src demo scripts tests eslint.config.js",
+    "format": "prettier --write \"src/**/*.{js,css,ts}\" \"demo/**/*.{js,html}\" \"scripts/*.js\" \"tests/*.js\" eslint.config.js package.json",
+    "format:check": "prettier --check \"src/**/*.{js,css,ts}\" \"demo/**/*.{js,html}\" \"scripts/*.js\" \"tests/*.js\" eslint.config.js package.json",
+    "check:types": "tsc --noEmit --strict --lib es2022,dom src/*.d.ts tests/types-smoke.ts --module nodenext --moduleResolution nodenext",
+    "prepack": "npm run build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "types": "./src/index.d.ts",
+  "description": "Framework-independent gesture-driven material interaction, procedural sound and physics-based animation.",
+  "license": "MIT",
+  "author": "Sherif Ramadan",
+  "keywords": [
+    "animation",
+    "material-interaction",
+    "web-components",
+    "svg",
+    "web-audio",
+    "physics"
+  ],
+  "files": [
+    "src",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
+    "SECURITY.md",
+    "dist"
+  ],
+  "sideEffects": [
+    "./src/browser.js",
+    "./dist/packanimator.browser.js",
+    "**/*.css"
+  ],
+  "devDependencies": {
+    "eslint": "9.39.1",
+    "globals": "16.5.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prismmindstudios/PackAnimator.git"
+  },
+  "homepage": "https://github.com/prismmindstudios/PackAnimator#readme",
+  "bugs": {
+    "url": "https://github.com/prismmindstudios/PackAnimator/issues"
+  }
+}

@@ -1,0 +1,13 @@
+import { Spring, type PackOptions } from 'packanimator';
+import { Timeline } from 'packanimator/timeline';
+import { resolveMaterial } from 'packanimator/materials';
+import { RipPack, registerRipPack } from 'packanimator/browser';
+import { registerRipPack as explicitRegister } from 'packanimator/component';
+import { PackAnimator as BundledController } from 'packanimator/bundle';
+const options: PackOptions = { material: 'foil' };
+const spring = new Spring(0);
+const timeline = new Timeline();
+const material = resolveMaterial(options.material);
+const component: RipPack = document.createElement('rip-pack');
+component.config = options;
+void [spring, timeline, material, registerRipPack, explicitRegister, BundledController];
