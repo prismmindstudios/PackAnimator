@@ -1,6 +1,6 @@
 import os, shutil, unittest
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 ROOT=Path(__file__).resolve().parents[1]
 class BrowserTests(unittest.TestCase):
     @classmethod
@@ -53,9 +53,26 @@ class BrowserTests(unittest.TestCase):
         self.page.evaluate("()=>{const el=document.querySelector('#first');window.old=el.animator;el.remove();}")
         self.assertEqual(self.page.evaluate('old.state'),'destroyed')
         self.assertFalse(self.page.evaluate('old.hoverLoop.running'))
+    def wait_for_audio(self):
+        try:
+            self.page.wait_for_function('animator.tearAudio.context?.state === "running"')
+        except PlaywrightTimeoutError:
+            details=self.page.evaluate("""()=>{const a=animator.tearAudio;return {status:a.status,error:a.lastError,contextState:a.context?.state??null,sampleRate:a.context?.sampleRate??null,currentTime:a.context?.currentTime??null,userActivation:navigator.userActivation?.hasBeenActive??null,visibility:document.visibilityState}}""")
+            self.fail(f'AudioContext did not start after explicit opt-in: {details}')
+    def test_audio_backend_available(self):
+        # Independent real-time Web Audio probe: no PackAnimator audio code involved.
+        self.page.evaluate("""()=>{const b=document.createElement('button');b.id='audio-probe';b.textContent='Test audio backend';document.body.prepend(b);window.audioProbe={};b.onclick=()=>{try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();window.audioProbe.context=c;g.gain.value=0;o.connect(g);g.connect(c.destination);o.start();c.resume().catch(e=>audioProbe.error=String(e));}catch(e){audioProbe.error=String(e);}};}""")
+        try:
+            self.page.locator('#audio-probe').click()
+            self.page.wait_for_function('audioProbe.context?.state === "running" && audioProbe.context.currentTime > .02')
+        except PlaywrightTimeoutError:
+            details=self.page.evaluate("""()=>({state:audioProbe.context?.state??null,time:audioProbe.context?.currentTime??null,error:audioProbe.error??null,activation:navigator.userActivation?.hasBeenActive??null})""")
+            self.fail(f'Native audio backend did not start after a trusted click: {details}')
+        finally:
+            self.page.evaluate('()=>{audioProbe.context?.close().catch(()=>{});}')
     def test_reactive_audio(self):
         self.page.locator('#first [data-part=sound]').check()
-        self.page.wait_for_function('animator.tearAudio.context?.state === "running"')
+        self.wait_for_audio()
         self.swipe(90,180)
         self.assertEqual(self.state(),'partial')
         grains=self.page.evaluate('animator.tearAudio.grains');self.assertGreater(grains,0)
@@ -64,7 +81,7 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('animator.tearAudio.grains'),grains)
     def test_continuous_audio_reuses_graph_and_fades(self):
         self.page.locator('#first [data-part=sound]').check()
-        self.page.wait_for_function('animator.tearAudio.context?.state === "running"')
+        self.wait_for_audio()
         result=self.page.evaluate("""async()=>{const a=animator.tearAudio,source=a.source,context=a.context,analyser=context.createAnalyser();a.gain.connect(analyser);const samples=new Float32Array(analyser.fftSize);const rms=()=>{analyser.getFloatTimeDomainData(samples);return Math.sqrt(samples.reduce((s,x)=>s+x*x,0)/samples.length)};const wait=ms=>new Promise(r=>setTimeout(r,ms));let accepted=0;for(let i=0;i<10;i++){accepted+=Number(a.update({newSegments:1,speed:350}));await wait(10);}const active=rms();await wait(250);const idle=rms();a.gain.disconnect(analyser);return {accepted,active,idle,same:source===a.source}}""")
         self.assertEqual(result['accepted'],10)
         self.assertTrue(result['same'])
@@ -168,9 +185,20 @@ class BrowserTests(unittest.TestCase):
         self.page.locator('#m-reflectivity').evaluate("el=>{el.value=.4;el.dispatchEvent(new Event('input'))}")
         self.page.locator('#apply').click()
         self.assertAlmostEqual(self.page.evaluate("Number(document.querySelector('#material-pack').animator.$('reflection').querySelector('stop').getAttribute('stop-opacity'))"),.22)
-        self.page.locator('#fast').click();self.page.wait_for_function("document.querySelector('#audio-status').textContent==='Test complete.'")
+        self.page.locator('#fast').click();self.page.wait_for_function("['Test complete.','Audio unavailable'].some(s=>document.querySelector('#audio-status').textContent.startsWith(s))")
+        self.assertEqual(self.page.locator('#audio-status').inner_text(),'Test complete.')
         self.assertNotEqual(self.page.locator('#level').inner_text(),'—')
         self.page.locator('#paused').click();self.page.locator('#stop').click();self.page.wait_for_timeout(350)
+        self.assertEqual(self.page.locator('#audio-status').inner_text(),'Audio idle.')
+    def test_material_lab_audio_startup_timeout_and_cancel(self):
+        self.page.goto('about:blank');self.page.set_content((ROOT/'material-lab.html').read_text())
+        # Simulate a browser whose resume promise never settles; real audio is tested separately.
+        self.page.evaluate('()=>{TearAudio.prototype.unlock=()=>new Promise(()=>{});}')
+        self.page.locator('#fast').click()
+        self.page.wait_for_function("document.querySelector('#audio-status').textContent.startsWith('Audio unavailable')")
+        self.page.locator('#fast').click();self.page.locator('#stop').click()
+        self.assertEqual(self.page.locator('#audio-status').inner_text(),'Audio idle.')
+        self.page.wait_for_timeout(100)
         self.assertEqual(self.page.locator('#audio-status').inner_text(),'Audio idle.')
     def test_material_resistance_and_reset(self):
         self.page.evaluate("()=>{let p=document.querySelector('#first');p.config={...p.config,material:'cardboard'};window.animator=p.animator;}")
@@ -178,7 +206,7 @@ class BrowserTests(unittest.TestCase):
         self.swipe(295,85);self.page.wait_for_function('animator.state === "revealed"')
         self.page.locator('#first [data-part=reset]').click();self.assertEqual(self.page.evaluate('animator.effort.reduce((a,b)=>a+b,0)'),0)
     def test_fast_audio_update(self):
-        self.page.locator('#first [data-part=sound]').check();self.page.wait_for_function('animator.tearAudio.context?.state === "running"')
+        self.page.locator('#first [data-part=sound]').check();self.wait_for_audio()
         result=self.page.evaluate("""async()=>{const a=animator.tearAudio,c=a.context,n=c.createAnalyser(),samples=new Float32Array(n.fftSize);a.gain.connect(n);let source=a.source;const rms=()=>{n.getFloatTimeDomainData(samples);return Math.sqrt(samples.reduce((s,x)=>s+x*x,0)/samples.length)};a.update({speed:2000,newSegments:44,totalSegments:48});await new Promise(r=>setTimeout(r,45));const active=rms(),hold=a.lastParameters.hold;await new Promise(r=>setTimeout(r,250));const idle=rms();a.gain.disconnect(n);return {active,idle,hold,same:a.source===source};}""")
         self.assertGreater(result['active'],.001);self.assertLess(result['idle'],result['active']*.05);self.assertGreater(result['hold'],.07);self.assertTrue(result['same'])
     def test_touch_emulated(self):
@@ -193,9 +221,26 @@ class BrowserTests(unittest.TestCase):
             cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});page.wait_for_function('animator.state === "revealed"')
         finally:page.close()
     def test_shared_scheduler_and_offscreen_resume(self):
-        result=self.page.evaluate("""async()=>{const root=document.createElement('div');root.style.cssText='position:fixed;top:10px;left:10px;width:60px;height:60px';document.body.append(root);const manager=new EffectManager(root,{reducedMotion:false});manager.use(new HoverEffect());manager.start();const wait=ms=>new Promise(r=>setTimeout(r,ms));await wait(150);const before=manager.loop.stats.frames;root.style.top='-2000px';await wait(160);const paused=manager.loop.paused,at=manager.loop.stats.frames;await wait(100);const stable=at===manager.loop.stats.frames;root.style.top='10px';await wait(150);const resumed=manager.loop.stats.frames>at;manager.destroy();root.remove();return {before,paused,stable,resumed,stopped:!manager.loop.running}}""")
-        self.assertGreater(result['before'],0)
-        self.assertTrue(all(result[k] for k in ['paused','stable','resumed','stopped']))
+        self.page.evaluate("""()=>{const root=document.createElement('div');root.style.cssText='position:fixed;top:10px;left:10px;width:60px;height:60px';document.body.append(root);const manager=new EffectManager(root,{reducedMotion:false});manager.use(new HoverEffect());manager.start();window.visibilityProbe={root,manager};}""")
+        def wait_for_state(condition,description):
+            try:
+                self.page.wait_for_function(condition)
+            except PlaywrightTimeoutError:
+                details=self.page.evaluate("""()=>{const {root,manager}=visibilityProbe;const b=root.getBoundingClientRect();return {visible:manager.visible,paused:manager.loop.paused,running:manager.loop.running,frames:manager.loop.stats.frames,top:b.top,bottom:b.bottom,viewport:innerHeight}}""")
+                self.fail(f'{description}: {details}')
+        try:
+            wait_for_state('visibilityProbe.manager.loop.stats.frames > 0','Visible effect never started')
+            self.page.evaluate("visibilityProbe.root.style.top='-2000px'")
+            wait_for_state('!visibilityProbe.manager.visible && visibilityProbe.manager.loop.paused','Off-screen effect never paused')
+            at=self.page.evaluate('visibilityProbe.manager.loop.stats.frames')
+            self.page.evaluate("""async()=>{for(let i=0;i<6;i++)await new Promise(r=>requestAnimationFrame(r));}""")
+            self.assertEqual(self.page.evaluate('visibilityProbe.manager.loop.stats.frames'),at,'Paused effect advanced')
+            self.page.evaluate("visibilityProbe.root.style.top='10px'")
+            wait_for_state(f'visibilityProbe.manager.visible && !visibilityProbe.manager.loop.paused && visibilityProbe.manager.loop.stats.frames > {at}','Visible effect did not resume')
+        finally:
+            self.page.evaluate('visibilityProbe.manager.destroy();visibilityProbe.root.remove()')
+        self.assertFalse(self.page.evaluate('visibilityProbe.manager.loop.running'),'Destroyed effect still running')
+        self.assertIsNone(self.page.evaluate('visibilityProbe.manager.loop.frame'),'Destroyed effect left a frame queued')
     def test_performance_lab_stress_and_cleanup(self):
         page=self.browser.new_page(viewport={'width':1000,'height':800},reduced_motion='no-preference')
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))

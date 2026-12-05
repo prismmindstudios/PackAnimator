@@ -22,4 +22,16 @@ jobs:
       - run: npm run build
       - run: pip install -r tests/requirements.txt
       - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Provision Firefox headless audio output
+        if: matrix.browser == 'firefox'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pulseaudio pulseaudio-utils
+          if ! pactl info >/dev/null 2>&1; then
+            pulseaudio --start --exit-idle-time=-1
+          fi
+          pactl load-module module-null-sink sink_name=packanimator_ci
+          pactl set-default-sink packanimator_ci
+          pactl info
+          pactl list short sinks
       - run: npm test
