@@ -10,6 +10,8 @@ async (files) => {
     'template.js',
     'timeline.js',
     'presentation.js',
+    'foil-geometry.js',
+    'foil-renderer.js',
     'pack-animator.js',
     'rip-pack.js',
     'diagnostics.js',

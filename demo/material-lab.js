@@ -61,7 +61,14 @@ function refresh() {
 }
 function load() {
   const p = resolveMaterial(ml('preset').value),
-    values = { ...p, ...p.audio, volume: 0.14, attack: 3, hold: 45, release: 12 };
+    values = {
+      ...p,
+      ...p.audio,
+      volume: 0.14,
+      attack: 3,
+      hold: 45,
+      release: 12,
+    };
   for (const [k] of [...materialFields, ...audioFields]) ml('m-' + k).value = values[k];
   refresh();
   apply();

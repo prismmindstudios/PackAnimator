@@ -1,4 +1,4 @@
-import { Timeline, Easing } from '../src/timeline.js';
+import { Timeline } from '../src/timeline.js';
 const $tl = (id) => document.getElementById(id);
 const cardTL = $tl('sample-card'),
   foilTL = $tl('foil-sample');

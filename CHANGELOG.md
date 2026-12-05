@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-alpha.2 (release candidate)
+- Extract deterministic foil geometry into a DOM-independent module.
+- Add per-instance renderer factories, SVG default adapter, typed renderer and geometry subpaths, and a wireframe reference adapter and laboratory.
+- Preserve the DOM host, accessible controls, gesture and material behavior, procedural audio and timeline.
+- Separate particle simulation from visual nodes and restore build regression tests.
+- No new runtime dependencies; cross-browser verification required before merge.
+
 ## Unreleased — alpha.1 compatibility maintenance
 - Provision a virtual PulseAudio output for headless Firefox CI; preserve real-time audio assertions and production autoplay protections.
 - Expose `TearAudio.status` and `lastError`; `unlock()` returns a non-rejecting readiness promise, with graph cleanup on initialization failure. Bound the Material Laboratory startup wait and report errors.

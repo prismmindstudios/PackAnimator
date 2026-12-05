@@ -29,7 +29,10 @@ when running browser tests for the first time.
 npm run format
 bash scripts/format-tests.sh --write
 npm run build
-npm run quality:check
+npm run format:check
+npm run lint
+npm run check:types
+npm run test:unit
 bash scripts/format-tests.sh --check
 ```
 

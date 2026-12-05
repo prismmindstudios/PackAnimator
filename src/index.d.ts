@@ -60,6 +60,7 @@ export interface TearSoundParameters {
 }
 export function tearSoundParameters(input?: TearInput, options?: AudioOptions): TearSoundParameters;
 export interface PackOptions {
+  renderer?: FoilRendererFactory;
   pauseOffscreen?: boolean;
   material?: MaterialPreset | MaterialOptions;
   tearThreshold?: number;
@@ -106,6 +107,7 @@ export interface PackEventDetail {
 export class PackAnimator extends EventTarget {
   constructor(root: string | HTMLElement, options?: PackOptions);
   readonly progress: number;
+  readonly renderer: FoilRenderer;
   state: string;
   cards: Card[];
   index: number;
@@ -128,7 +130,13 @@ export interface Body {
 }
 export function integrateBody<T extends Body>(body: T, dt: number, gravity?: number): T;
 export class Spring {
-  constructor(value?: number, options?: { stiffness?: number; damping?: number });
+  constructor(
+    value?: number,
+    options?: {
+      stiffness?: number;
+      damping?: number;
+    }
+  );
   value: number;
   velocity: number;
   target: number;
@@ -148,7 +156,9 @@ export interface FrameStats {
 export class FrameLoop {
   constructor(
     update: (dt: number, elapsed: number) => void,
-    options?: { scheduler?: FrameScheduler }
+    options?: {
+      scheduler?: FrameScheduler;
+    }
   );
   readonly running: boolean;
   readonly paused: boolean;
@@ -178,11 +188,13 @@ export class TearAudio {
   setEnabled(value: boolean): void;
   destroy(): void;
 }
-
 export interface EffectContext {
   dt: number;
   elapsed: number;
-  pointer: { x: number; y: number };
+  pointer: {
+    x: number;
+    y: number;
+  };
   reduced: boolean;
 }
 export interface EffectFrame {
@@ -195,7 +207,12 @@ export interface EffectFrame {
   shine: number;
   hx: number;
   hy: number;
-  particles: { x: number; y: number; color: string; opacity: number }[];
+  particles: {
+    x: number;
+    y: number;
+    color: string;
+    opacity: number;
+  }[];
 }
 export interface VisualEffect {
   name: string;
@@ -259,7 +276,11 @@ export class ParticleEffect implements VisualEffect {
 export class EffectManager {
   constructor(
     element: HTMLElement,
-    options?: { reducedMotion?: boolean | 'auto'; autoPointer?: boolean; pauseOffscreen?: boolean }
+    options?: {
+      reducedMotion?: boolean | 'auto';
+      autoPointer?: boolean;
+      pauseOffscreen?: boolean;
+    }
   );
   readonly names: string[];
   readonly loop: FrameLoop;
@@ -276,19 +297,25 @@ export class EffectManager {
   reset(): this;
   destroy(): void;
 }
-
 export type PresentationLayout = 'showcase' | 'stack' | 'fan' | 'grid';
 export const presentationLayouts: readonly PresentationLayout[];
 export function cardPositions(
   layout: PresentationLayout,
   count: number
-): { x: number; y: number; angle: number }[];
+): {
+  x: number;
+  y: number;
+  angle: number;
+}[];
 export class CardPresentation {
   constructor(
     root: HTMLElement,
     cards: Card[],
     onSelect: (index: number) => void,
-    options?: { layout?: PresentationLayout; reducedMotion?: boolean }
+    options?: {
+      layout?: PresentationLayout;
+      reducedMotion?: boolean;
+    }
   );
   setLayout(layout: PresentationLayout): this;
   select(index: number): void;
@@ -317,14 +344,26 @@ export class Timeline {
   readonly elapsed: number;
   readonly state: 'idle' | 'playing' | 'paused' | 'completed' | 'cancelled' | 'failed';
   add(
-    update: (eased: number, info: { progress: number; elapsed: number; duration: number }) => void,
+    update: (
+      eased: number,
+      info: {
+        progress: number;
+        elapsed: number;
+        duration: number;
+      }
+    ) => void,
     options?: {
       at?: number;
       duration?: number;
       easing?: keyof typeof Easing | ((t: number) => number);
     }
   ): this;
-  cue(callback: () => void, options?: { at?: number }): this;
+  cue(
+    callback: () => void,
+    options?: {
+      at?: number;
+    }
+  ): this;
   play(): Promise<TimelineResult>;
   pause(): boolean;
   resume(): boolean;
@@ -342,7 +381,10 @@ export class FrameScheduler implements SchedulerClock {
     onError?: (error: unknown) => void;
   });
   readonly pending: number;
-  readonly metrics: { nativeFrames: number; callbacks: number };
+  readonly metrics: {
+    nativeFrames: number;
+    callbacks: number;
+  };
   now(): number;
   request(fn: (time: number) => void): number;
   cancel(id: number): void;
@@ -370,4 +412,70 @@ export class FrameDiagnostics {
   frame(timestamp: number): void;
   gesture(ms: number): void;
   snapshot(): DiagnosticSnapshot;
+}
+export type FoilPoint = [number, number];
+export interface FoilGeometryInput {
+  torn: readonly boolean[];
+  jag: readonly number[];
+  left: number;
+  right: number;
+  seam: number;
+  flexibility: number;
+  roughness: number;
+}
+export interface FoilGeometry {
+  progress: number;
+  upper: FoilPoint[];
+  lower: FoilPoint[];
+  edges: FoilPoint[][];
+  folds: FoilPoint[][];
+}
+export interface FoilRendererContext {
+  root: HTMLElement;
+  stage: HTMLElement;
+  svg: SVGSVGElement;
+}
+export interface FoilRendererConfig {
+  theme: Required<NonNullable<PackOptions['theme']>>;
+  material: ResolvedMaterial;
+}
+export interface FoilPointer {
+  x: number;
+  y: number;
+  glow: boolean;
+}
+export interface FoilParticle {
+  size: number;
+  color: string;
+  x: number;
+  y: number;
+  angle: number;
+}
+export interface FoilReveal {
+  duration: number;
+  reducedMotion: boolean;
+}
+export interface FoilRenderer {
+  configure(config: FoilRendererConfig): void;
+  render(geometry: FoilGeometry): void;
+  setPointer(pointer: FoilPointer | null): void;
+  setVisible(visible: boolean): void;
+  renderParticles(particles: FoilParticle[], opacity: number): void;
+  beginReveal?(options: FoilReveal): void;
+  destroy(): void;
+}
+export type FoilRendererFactory = (context: FoilRendererContext) => FoilRenderer;
+export function computeFoilGeometry(input: FoilGeometryInput): FoilGeometry;
+export function createFoilRenderer(
+  context: FoilRendererContext,
+  factory?: FoilRendererFactory
+): FoilRenderer;
+export class SVGFoilRenderer implements FoilRenderer {
+  constructor(context: FoilRendererContext);
+  configure(config: FoilRendererConfig): void;
+  render(geometry: FoilGeometry): void;
+  setPointer(pointer: FoilPointer | null): void;
+  setVisible(visible: boolean): void;
+  renderParticles(particles: FoilParticle[], opacity: number): void;
+  destroy(): void;
 }

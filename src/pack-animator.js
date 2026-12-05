@@ -12,7 +12,9 @@ import {
 } from './effects.js';
 import { TearAudio } from './tear-audio.js';
 import { resolveMaterial, tearMaterial } from './materials.js';
-/* PackAnimator 0.1.0-alpha.1 — framework-independent animation controller. */
+import { computeFoilGeometry } from './foil-geometry.js';
+import { createFoilRenderer } from './foil-renderer.js';
+/* PackAnimator 0.1.0-alpha.2 — framework-independent animation controller. */
 let instanceCount = 0;
 export class PackAnimator extends EventTarget {
   constructor(root, options = {}) {
@@ -92,6 +94,13 @@ export class PackAnimator extends EventTarget {
     this.Y = 126;
     this.N = this.options.tearSegments;
     this.material = resolveMaterial(options.material);
+    this.presentationLayout = options.presentation ?? 'showcase';
+    if (!presentationLayouts.includes(this.presentationLayout))
+      throw new RangeError('Unknown presentation layout');
+    this.renderer = createFoilRenderer(
+      { root: this.root, svg: this.svg, stage: this.stage },
+      options.renderer
+    );
     this.torn = Array(this.N).fill(false);
     this.effort = Array(this.N).fill(0);
     this.jag = Array.from(
@@ -126,9 +135,6 @@ export class PackAnimator extends EventTarget {
     }
     if (fx.glow) this.use(new GlowEffect(fx.glow));
     if (fx.particles) this.use(new ParticleEffect(fx.particles));
-    this.presentationLayout = options.presentation ?? 'showcase';
-    if (!presentationLayouts.includes(this.presentationLayout))
-      throw new RangeError('Unknown presentation layout');
     const layoutRoot = this.$('presentation') ?? document.createElement('div');
     if (!layoutRoot.parentNode) {
       layoutRoot.className = 'pa-presentation';
@@ -152,27 +158,12 @@ export class PackAnimator extends EventTarget {
     this.root.classList.remove('no-holo');
     this.card.style.setProperty('--pa-shine', '0');
     this.root.classList.toggle('pa-reduced', this.reduced);
-    const foil = this.$('foil');
-    foil.classList.toggle('custom-art', !!t.wrapperImage);
-    for (const image of foil.querySelectorAll('[data-part="wrapper-art"]')) {
-      if (t.wrapperImage) {
-        image.setAttribute('href', t.wrapperImage);
-        image.removeAttribute('hidden');
-      } else {
-        image.removeAttribute('href');
-        image.setAttribute('hidden', '');
-      }
-    }
-    const stops = foil.querySelectorAll('linearGradient:first-of-type stop');
-    if (stops[1]) stops[1].setAttribute('stop-color', t.foilColor);
+    this.renderer.configure({
+      theme: { ...t },
+      material: { ...this.material, audio: { ...this.material.audio } },
+    });
     this.setImage(this.$('back-image'), t.cardBackImage, 'Collectible card back');
     this.$('sound').checked = this.soundEnabled;
-    const reflection = this.$('reflection');
-    reflection
-      .querySelectorAll('stop')
-      .forEach((stop, i) =>
-        stop.setAttribute('stop-opacity', [0.55, 0.17, 0][i] * this.material.reflectivity)
-      );
   }
   setImage(el, source, alt) {
     if (source) {
@@ -337,7 +328,7 @@ export class PackAnimator extends EventTarget {
     this.active = null;
     if (id !== null && this.hit.hasPointerCapture(id)) this.hit.releasePointerCapture(id);
     this.root.classList.remove('dragging');
-    this.$('glow').setAttribute('opacity', '0');
+    this.renderer.setPointer(null);
   }
   end(e) {
     if (e.pointerId !== this.active) return;
@@ -356,57 +347,19 @@ export class PackAnimator extends EventTarget {
   shine(p) {
     const x = this.clamp(p.x, this.L, this.R),
       y = this.clamp(p.y, this.Y - 65, this.Y + 65);
-    const glow = this.$('glow');
-    glow.setAttribute('cx', x);
-    glow.setAttribute('cy', y);
-    glow.setAttribute('opacity', this.options.effects.glow ? '1' : '0');
-    this.$('reflection').setAttribute('cx', x);
-    this.$('reflection').setAttribute('cy', y);
+    this.renderer.setPointer({ x, y, glow: !!this.options.effects.glow });
   }
   render() {
-    const top = [],
-      bottom = [],
-      curl = [];
-    let edge = '',
-      fold = '';
-    // Adjacent torn intervals define a raised, locally bent edge and a curled foil underside.
-    for (let i = 0; i <= this.N; i++) {
-      const x = this.L + ((this.R - this.L) * i) / this.N;
-      const left = i > 0 && this.torn[i - 1],
-        right = i < this.N && this.torn[i];
-      const cut = left || right;
-      let neighbors = 0;
-      for (let j = Math.max(0, i - 4); j < Math.min(this.N, i + 4); j++)
-        if (this.torn[j]) neighbors++;
-      const lift = cut ? (6 + neighbors * 2.7) * this.material.flexibility : 0,
-        y = this.Y + (cut ? this.jag[i] * this.material.roughness : 0);
-      top.push([x, y - lift]);
-      bottom.push([x, y + (cut ? 3 : 0)]);
-      curl.push([x, y - lift - (cut ? (5 + neighbors * 0.8) * this.material.flexibility : 0)]);
-      if (right) {
-        edge += (left ? 'L' : 'M') + top[i].join(',') + ' ';
-        if (i + 1 <= this.N) {
-          /* end point appended next pass */
-        }
-      }
-      if (left && !right) edge += 'L' + top[i].join(',') + ' ';
-    }
-    const path = (points) => points.map((p) => p.join(',')).join(' L');
-    this.$('top-path').setAttribute('d', `M${this.L} 60 H${this.R} L${path([...top].reverse())} Z`);
-    this.$('bottom-path').setAttribute('d', `M${path(bottom)} V350 H${this.L} Z`);
-    // Separate ribbons for disconnected tears; do not draw folds across intact sections.
-    for (let i = 0; i < this.N; ) {
-      if (!this.torn[i]) {
-        i++;
-        continue;
-      }
-      let j = i;
-      while (j < this.N && this.torn[j]) j++;
-      fold += `M${path(curl.slice(i, j + 1))} L${path(top.slice(i, j + 1).reverse())} Z `;
-      i = j;
-    }
-    this.$('curl').setAttribute('d', fold);
-    this.$('edge').setAttribute('d', edge);
+    const geometry = computeFoilGeometry({
+      torn: this.torn,
+      jag: this.jag,
+      left: this.L,
+      right: this.R,
+      seam: this.Y,
+      flexibility: this.material.flexibility,
+      roughness: this.material.roughness,
+    });
+    this.renderer.render(geometry);
     this.bar.style.width = `${Math.round(this.progress * 100)}%`;
     this.$('meter').setAttribute('aria-valuenow', Math.round(this.progress * 100));
   }
@@ -422,6 +375,7 @@ export class PackAnimator extends EventTarget {
     this.status.textContent = 'Removing foil…';
     this.emit('tearcomplete');
     if (token !== this.epoch || this.state !== 'opening') return;
+    this.renderer.beginReveal?.({ duration: 700, reducedMotion: this.reduced });
     // Button-based opening is the accessible alternative; gesture audio is not replayed at completion.
     if (this.buttonOpening) {
       this.tearAudio.grain(350, 5);
@@ -434,7 +388,7 @@ export class PackAnimator extends EventTarget {
     timeline.cue(
       () => {
         if (token !== this.epoch) return;
-        this.svg.style.visibility = 'hidden';
+        this.renderer.setVisible(false);
         this.root.classList.add('flipped');
         this.status.textContent = 'Turning the card…';
       },
@@ -463,35 +417,33 @@ export class PackAnimator extends EventTarget {
     if (this.timeline === timeline) this.timeline = null;
   }
   spawn() {
-    const layer = this.$('debris');
-    const ns = 'http://www.w3.org/2000/svg';
-    this.particles = Array.from({ length: 12 }, (_, i) => {
-      const el = document.createElementNS(ns, 'path');
-      const size = 3 + Math.random() * 5;
-      el.setAttribute('d', `M0 0 L${size} -2 L${size * 0.6} ${size} Z`);
-      el.setAttribute('fill', i % 2 ? '#d8c6f2' : '#7752b0');
-      layer.append(el);
-      return {
-        el,
-        x: this.L + Math.random() * (this.R - this.L),
-        y: this.Y,
-        vx: (Math.random() - 0.5) * 240,
-        vy: -60 - Math.random() * 160,
-        angle: 0,
-        spin: (Math.random() - 0.5) * 600,
-      };
-    });
+    this.particles = Array.from({ length: 12 }, (_, i) => ({
+      size: 3 + Math.random() * 5,
+      color: i % 2 ? '#d8c6f2' : '#7752b0',
+      x: this.L + Math.random() * (this.R - this.L),
+      y: this.Y,
+      vx: (Math.random() - 0.5) * 240,
+      vy: -60 - Math.random() * 160,
+      angle: 0,
+      spin: (Math.random() - 0.5) * 600,
+    }));
     const start = this.scheduler.now();
     let last = start;
     const tick = (now) => {
       const t = (now - start) / 1000,
         dt = Math.min(0.04, (now - last) / 1000);
       last = now;
-      for (const p of this.particles) {
-        integrateBody(p, dt, 420);
-        p.el.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${p.angle})`);
-        p.el.setAttribute('opacity', Math.max(0, 1 - t / 1.05));
-      }
+      for (const p of this.particles) integrateBody(p, dt, 420);
+      this.renderer.renderParticles(
+        this.particles.map(({ size, color, x, y, angle }) => ({
+          size,
+          color,
+          x,
+          y,
+          angle,
+        })),
+        Math.max(0, 1 - t / 1.05)
+      );
       if (t < 1.05) this.frame = this.scheduler.request(tick);
       else this.clearParticles();
     };
@@ -500,8 +452,8 @@ export class PackAnimator extends EventTarget {
   clearParticles() {
     this.scheduler.cancel(this.frame);
     this.frame = 0;
-    for (const p of this.particles) p.el.remove();
     this.particles = [];
+    this.renderer.renderParticles([], 0);
   }
   use(effect) {
     this.effectManager.use(effect);
@@ -535,21 +487,22 @@ export class PackAnimator extends EventTarget {
     this.torn.fill(false);
     this.effort.fill(0);
     this.root.classList.remove('opening', 'flipped', 'revealed');
-    this.svg.style.visibility = '';
+    this.renderer.setVisible(true);
     this.untilt();
-    this.$('reflection').setAttribute('cx', '190');
-    this.$('reflection').setAttribute('cy', '155');
+    this.renderer.setPointer({ x: 190, y: 155, glow: false });
     this.openButton.disabled = this.resetButton.disabled = false;
     this.status.textContent = 'Ready to tear';
     this.render();
     this.emit('reset');
   }
   destroy() {
+    if (this.state === 'destroyed') return;
     this.reset();
     this.listeners.abort();
     this.effectManager.destroy();
     this.presentation.destroy();
     this.tearAudio.destroy();
     this.state = 'destroyed';
+    this.renderer.destroy();
   }
 }

@@ -10,6 +10,8 @@ async (files) => {
     'template.js',
     'timeline.js',
     'presentation.js',
+    'foil-geometry.js',
+    'foil-renderer.js',
     'pack-animator.js',
     'rip-pack.js',
     'diagnostics.js',
@@ -28,7 +30,9 @@ async (files) => {
     if (
       typeof m.PackAnimator !== 'function' ||
       typeof m.TearAudio !== 'function' ||
-      typeof m.Spring !== 'function'
+      typeof m.Spring !== 'function' ||
+      typeof m.computeFoilGeometry !== 'function' ||
+      typeof m.SVGFoilRenderer !== 'function'
     )
       throw Error('Missing exports');
   } finally {

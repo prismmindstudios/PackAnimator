@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TearAudio } from '../src/tear-audio.js';
-
 // A minimal graph double for lifecycle tests; browser tests exercise actual audio.
 function installAudio(t, Context) {
   const saved = Object.getOwnPropertyDescriptor(globalThis, 'AudioContext');
@@ -13,7 +12,12 @@ function installAudio(t, Context) {
   );
 }
 function param() {
-  return { value: 0, cancelScheduledValues() {}, setValueAtTime() {}, setTargetAtTime() {} };
+  return {
+    value: 0,
+    cancelScheduledValues() {},
+    setValueAtTime() {},
+    setTargetAtTime() {},
+  };
 }
 function node() {
   return {
@@ -56,7 +60,6 @@ class MockContext {
     return Promise.resolve();
   }
 }
-
 test('audio opt-in and successful unlock preserve a single graph', async (t) => {
   installAudio(t, MockContext);
   const a = new TearAudio();
@@ -76,7 +79,6 @@ test('audio opt-in and successful unlock preserve a single graph', async (t) => 
   assert.equal(await a.unlock(), false);
   assert.equal(a.context, null);
 });
-
 test('audio initialization exceptions are observable and a later gesture can retry', async (t) => {
   let fail = true,
     abandoned;
@@ -101,7 +103,6 @@ test('audio initialization exceptions are observable and a later gesture can ret
   assert.equal(a.lastError, null);
   a.destroy();
 });
-
 test('resume rejection remains retryable without replacing the noise source', async (t) => {
   let reject = true;
   class BlockedOnce extends MockContext {
@@ -123,7 +124,6 @@ test('resume rejection remains retryable without replacing the noise source', as
   assert.equal(a.source, source);
   a.destroy();
 });
-
 test('late resume after destroy cannot report readiness or revive the graph', async (t) => {
   let settle;
   class DelayedContext extends MockContext {

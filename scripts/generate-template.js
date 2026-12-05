@@ -1,14 +1,15 @@
 import { readFile, writeFile } from 'node:fs/promises';
-const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-let markup = (await read('../demo/markup.html'))
+
+const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
+const markup = (await read('../demo/markup.html'))
   .replace('id="demo"', 'data-component-root')
-  .replace('RIPLAB / PROTOTYPE 005', 'PACKANIMATOR / ALPHA.1')
+  .replace('RIPLAB / PROTOTYPE 005', 'PACKANIMATOR / ALPHA.2')
   .replace('The Atlas Collection', 'Collectible pack')
   .replace(
-    'Swipe across the glowing seam in either direction. Pause and resume whenever you like. Three fictional cards await.',
+    /Swipe\s+across\s+the\s+glowing\s+seam\s+in\s+either\s+direction\.\s+Pause\s+and\s+resume\s+whenever\s+you\s+like\.\s+Three\s+fictional\s+cards\s+await\./,
     'Swipe across the seam in either direction. Pause and resume whenever you like.'
   )
-  .replace('Enable synthesized tear sound', 'Enable reactive tear sound');
+  .replace(/Enable\s+synthesized\s+tear\s+sound/, 'Enable reactive tear sound');
 const css =
   (await read('../src/pack-animator.css')).replace(/body\s*\{/g, ':host{') +
   '\n:host{display:block;border-radius:16px;overflow:hidden;color:#eee}';
