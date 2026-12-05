@@ -60,6 +60,7 @@ export interface TearSoundParameters {
 }
 export function tearSoundParameters(input?: TearInput, options?: AudioOptions): TearSoundParameters;
 export interface PackOptions {
+  tearMode?: 'seam' | 'freeform';
   renderer?: FoilRendererFactory;
   pauseOffscreen?: boolean;
   material?: MaterialPreset | MaterialOptions;
@@ -420,6 +421,7 @@ export interface FoilGeometryInput {
   left: number;
   right: number;
   seam: number;
+  seamPath?: readonly (number | null)[];
   flexibility: number;
   roughness: number;
 }
@@ -466,6 +468,23 @@ export interface FoilRenderer {
 }
 export type FoilRendererFactory = (context: FoilRendererContext) => FoilRenderer;
 export function computeFoilGeometry(input: FoilGeometryInput): FoilGeometry;
+export const freeformTearBounds: Readonly<{ minY: number; maxY: number }>;
+export interface FreeformTearInput {
+  torn: boolean[];
+  effort: number[];
+  path: (number | null)[];
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  left: number;
+  right: number;
+  resistance?: number;
+  bidirectional?: boolean;
+}
+export function traceFreeformTear(input: FreeformTearInput): {
+  newSegments: number;
+  distance: number;
+};
+export function resolveFreeformPath(path: readonly (number | null)[], seam: number): number[];
 export function createFoilRenderer(
   context: FoilRendererContext,
   factory?: FoilRendererFactory

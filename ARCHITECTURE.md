@@ -1,4 +1,4 @@
-# PackAnimator architecture — alpha.2
+# PackAnimator architecture — alpha.3
 
 ## Boundaries
 
@@ -8,6 +8,8 @@
 - Physics, timeline, scheduler, materials and acoustic parameter mapping: reusable numeric and scheduling primitives. A custom clock enables deterministic timeline/scheduler tests. Browser Web Audio is required for audio playback.
 - Effects and presentation: composable effects share a frame loop, but EffectManager and CardPresentation require DOM containers. Core default renderer is SVG/CSS; no WebGL requirement.
 - Host: provides predetermined card records and controls application state. No selection, payment or valuation functionality is included.
+
+Freeform mode uses a bounded sampled seam profile, independent of rendering technology. The controller retains input, audio and reveal ownership; the renderer still receives the same polygon and polyline snapshots. See [FREEFORM.md](FREEFORM.md) for scope and limitations.
 
 ## Lifecycle and compatibility
 

@@ -6,16 +6,17 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
         with:
-          node-version: '22'
-      - run: npm install --ignore-scripts --no-audit --no-fund
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - run: npm run lint
       - run: npm run check:types
       - run: npm run test:unit
       - run: npm pack --dry-run
-      # Existing formatting debt is intentional; make required after dedicated formatting pass.
       - run: npm run format:check
-        continue-on-error: true

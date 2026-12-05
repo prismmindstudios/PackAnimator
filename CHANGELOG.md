@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-alpha.3 (release candidate)
+- Add opt-in freeform tear paths with bounded horizontal coverage, vertical variation, persistent cuts and renderer-independent geometry.
+- Preserve the default horizontal seam and existing renderer contract.
+- Add a freeform laboratory, geometry and browser regression tests; update CI action runtimes.
+
 ## 0.1.0-alpha.2 (release candidate)
 - Extract deterministic foil geometry into a DOM-independent module.
 - Add per-instance renderer factories, SVG default adapter, typed renderer and geometry subpaths, and a wireframe reference adapter and laboratory.

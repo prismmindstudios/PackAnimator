@@ -27,7 +27,7 @@ function checkOutputs(directory) {
   }
   const template = readFileSync(join(directory, 'src/template.js'), 'utf8');
   assert.match(template, /data-component-root/);
-  assert.match(template, /PACKANIMATOR \/ ALPHA\.2/);
+  assert.match(template, /PACKANIMATOR \/ ALPHA\.3/);
   assert.match(template, /Enable reactive tear sound/);
   assert.doesNotMatch(template, /Three fictional cards await/);
   execFileSync(process.execPath, ['--check', join(directory, 'dist/packanimator.browser.js')]);

@@ -14,5 +14,10 @@ export { CardPresentation, cardPositions, presentationLayouts } from './presenta
 export { materialPresets, resolveMaterial, tearMaterial } from './materials.js';
 export { FrameScheduler, getFrameScheduler } from './scheduler.js';
 export { FrameDiagnostics } from './diagnostics.js';
-export { computeFoilGeometry } from './foil-geometry.js';
+export {
+  computeFoilGeometry,
+  traceFreeformTear,
+  resolveFreeformPath,
+  freeformTearBounds,
+} from './foil-geometry.js';
 export { SVGFoilRenderer, createFoilRenderer } from './foil-renderer.js';

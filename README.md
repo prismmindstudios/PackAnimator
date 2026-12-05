@@ -1,6 +1,10 @@
-# PackAnimator 0.1.0-alpha.2
+# PackAnimator 0.1.0-alpha.3
 
 Experimental framework-independent browser animation library. Predetermined fictional collectibles only; no payments, random selection or runtime dependencies. RipLab is the planned PHP reference application. MIT licensed (Copyright (c) 2026 Sherif Ramadan). This is a private release candidate pending final publication checks.
+
+## Freeform tearing
+
+Enable `tearMode: 'freeform'` to trace curved or diagonal tears across the foil. The original seam mode remains the default. See [freeform geometry](FREEFORM.md) and the [freeform laboratory](demo/freeform-lab.html).
 
 ## Pluggable foil surface rendering
 

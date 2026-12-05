@@ -12,9 +12,9 @@ import {
 } from './effects.js';
 import { TearAudio } from './tear-audio.js';
 import { resolveMaterial, tearMaterial } from './materials.js';
-import { computeFoilGeometry } from './foil-geometry.js';
+import { computeFoilGeometry, traceFreeformTear, freeformTearBounds } from './foil-geometry.js';
 import { createFoilRenderer } from './foil-renderer.js';
-/* PackAnimator 0.1.0-alpha.2 — framework-independent animation controller. */
+/* PackAnimator 0.1.0-alpha.3 — framework-independent animation controller. */
 let instanceCount = 0;
 export class PackAnimator extends EventTarget {
   constructor(root, options = {}) {
@@ -24,6 +24,7 @@ export class PackAnimator extends EventTarget {
     this.options = {
       tearThreshold: 0.93,
       tearSegments: 48,
+      tearMode: 'seam',
       glowEnabled: true,
       persistentTearing: true,
       bidirectionalTearing: true,
@@ -36,6 +37,8 @@ export class PackAnimator extends EventTarget {
       this.options.tearSegments > 200
     )
       throw new RangeError('tearSegments must be 8–200');
+    if (!['seam', 'freeform'].includes(this.options.tearMode))
+      throw new RangeError('tearMode must be seam or freeform');
     if (!(this.options.tearThreshold > 0 && this.options.tearThreshold <= 1))
       throw new RangeError('tearThreshold must be in (0,1]');
     this.options.theme = {
@@ -103,6 +106,19 @@ export class PackAnimator extends EventTarget {
     );
     this.torn = Array(this.N).fill(false);
     this.effort = Array(this.N).fill(0);
+    this.freeformPath = Array(this.N + 1).fill(null);
+    if (this.options.tearMode === 'freeform') {
+      const guide = this.$('guide');
+      this.originalTearHost = [
+        [this.hit, 'y', this.hit.getAttribute('y')],
+        [this.hit, 'height', this.hit.getAttribute('height')],
+      ];
+      if (guide)
+        this.originalTearHost.push([guide, 'visibility', guide.getAttribute('visibility')]);
+      this.hit.setAttribute('y', freeformTearBounds.minY);
+      this.hit.setAttribute('height', freeformTearBounds.maxY - freeformTearBounds.minY);
+      guide?.setAttribute('visibility', 'hidden');
+    }
     this.jag = Array.from(
       { length: this.N + 1 },
       (_, i) => 3.5 * Math.sin(i * 2.37) + 2 * Math.sin(i * 5.1)
@@ -284,7 +300,10 @@ export class PackAnimator extends EventTarget {
     this.hit.setPointerCapture(e.pointerId);
     this.root.classList.add('dragging');
     this.shine(p);
-    this.status.textContent = 'Slide across the foil seam';
+    this.status.textContent =
+      this.options.tearMode === 'freeform'
+        ? 'Draw a tear across the foil'
+        : 'Slide across the foil seam';
     this.emit('tearstart');
   }
   move(e) {
@@ -294,6 +313,10 @@ export class PackAnimator extends EventTarget {
     this.shine(p);
     const dt = Math.max(0.008, (e.timeStamp - this.lastTime) / 1000);
     this.lastTime = e.timeStamp;
+    if (this.options.tearMode === 'freeform') {
+      this.moveFreeform(p, dt);
+      return;
+    }
     // A broad vertical corridor tolerates diagonal gestures, but no tearing occurs far away.
     if (Math.abs(p.y - this.Y) > 100 || Math.abs(this.last.y - this.Y) > 100) {
       this.last = p;
@@ -323,6 +346,28 @@ export class PackAnimator extends EventTarget {
       if (this.progress >= this.options.tearThreshold) this.reveal();
     } else if (Math.abs(b - a) > 0.05) this.last = p;
   }
+  moveFreeform(p, dt) {
+    const from = this.last;
+    this.last = p;
+    const { newSegments, distance } = traceFreeformTear({
+      torn: this.torn,
+      effort: this.effort,
+      path: this.freeformPath,
+      from,
+      to: p,
+      left: this.L,
+      right: this.R,
+      resistance: this.material.resistance,
+      bidirectional: this.options.bidirectionalTearing,
+    });
+    if (!distance) return;
+    const speed = distance / dt;
+    this.tearAudio.update({ newSegments, speed, totalSegments: this.N });
+    if (newSegments) this.render();
+    this.status.textContent = `Torn ${Math.round(this.progress * 100)}%`;
+    this.emit('tearprogress', { newSegments, speed });
+    if (this.progress >= this.options.tearThreshold) this.reveal();
+  }
   release() {
     const id = this.active;
     this.active = null;
@@ -337,6 +382,7 @@ export class PackAnimator extends EventTarget {
     if (!this.options.persistentTearing) {
       this.torn.fill(false);
       this.effort.fill(0);
+      this.freeformPath.fill(null);
     }
     this.state = this.progress || this.effort.some((v) => v > 0) ? 'partial' : 'sealed';
     this.render();
@@ -346,7 +392,10 @@ export class PackAnimator extends EventTarget {
   }
   shine(p) {
     const x = this.clamp(p.x, this.L, this.R),
-      y = this.clamp(p.y, this.Y - 65, this.Y + 65);
+      y =
+        this.options.tearMode === 'freeform'
+          ? this.clamp(p.y, freeformTearBounds.minY, freeformTearBounds.maxY)
+          : this.clamp(p.y, this.Y - 65, this.Y + 65);
     this.renderer.setPointer({ x, y, glow: !!this.options.effects.glow });
   }
   render() {
@@ -356,6 +405,7 @@ export class PackAnimator extends EventTarget {
       left: this.L,
       right: this.R,
       seam: this.Y,
+      seamPath: this.options.tearMode === 'freeform' ? this.freeformPath : undefined,
       flexibility: this.material.flexibility,
       roughness: this.material.roughness,
     });
@@ -486,6 +536,7 @@ export class PackAnimator extends EventTarget {
     this.$('gallery').hidden = true;
     this.torn.fill(false);
     this.effort.fill(0);
+    this.freeformPath.fill(null);
     this.root.classList.remove('opening', 'flipped', 'revealed');
     this.renderer.setVisible(true);
     this.untilt();
@@ -504,5 +555,9 @@ export class PackAnimator extends EventTarget {
     this.tearAudio.destroy();
     this.state = 'destroyed';
     this.renderer.destroy();
+    for (const [element, name, value] of this.originalTearHost ?? []) {
+      if (value === null) element.removeAttribute(name);
+      else element.setAttribute(name, value);
+    }
   }
 }
