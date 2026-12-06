@@ -11,6 +11,11 @@ export interface MaterialAudio {
   texture?: number;
 }
 export type MaterialPreset = 'foil' | 'paper' | 'plastic' | 'cardboard';
+export interface SurfaceAppearanceOptions {
+  curl?: number;
+  crease?: number;
+  holographic?: number;
+}
 export interface MaterialOptions {
   preset?: MaterialPreset;
   resistance?: number;
@@ -18,6 +23,7 @@ export interface MaterialOptions {
   reflectivity?: number;
   roughness?: number;
   audio?: MaterialAudio;
+  appearance?: SurfaceAppearanceOptions | false;
 }
 export interface ResolvedMaterial {
   preset: MaterialPreset;
@@ -26,6 +32,7 @@ export interface ResolvedMaterial {
   reflectivity: number;
   roughness: number;
   audio: Required<MaterialAudio>;
+  appearance?: SurfaceAppearanceOptions | false;
 }
 export const materialPresets: Readonly<
   Record<MaterialPreset, Readonly<Omit<ResolvedMaterial, 'preset'>>>
@@ -540,3 +547,34 @@ export class SurfaceTear {
   snapshot(): SurfaceGeometry;
   reset(): void;
 }
+
+export interface SurfaceAppearance {
+  enabled: boolean;
+  curl: number;
+  crease: number;
+  holographic: number;
+  reflectivity: number;
+  roughness: number;
+}
+export interface SurfaceLighting {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  spectralOpacity: number;
+}
+export interface CutDeformation {
+  folds: FoilPoint[][];
+  shadows: FoilPoint[][];
+  creases: FoilPoint[][];
+}
+export function resolveSurfaceAppearance(material: ResolvedMaterial): SurfaceAppearance;
+export function computeSurfaceLighting(
+  bounds: SurfaceBounds,
+  appearance: SurfaceAppearance,
+  pointer?: { x: number; y: number } | null
+): SurfaceLighting;
+export function computeCutDeformation(
+  edges: readonly (readonly FoilPoint[])[],
+  appearance: SurfaceAppearance
+): CutDeformation;

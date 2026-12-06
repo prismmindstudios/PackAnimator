@@ -46,6 +46,7 @@ const files = [
   'scheduler',
   'physics',
   'effects',
+  'surface-appearance',
   'materials',
   'tear-audio',
   'timeline',

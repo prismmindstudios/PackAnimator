@@ -26,6 +26,7 @@ test('all non-browser subpaths import and expose their documented API', async ()
     renderer: 'SVGFoilRenderer',
     geometry: 'computeFoilGeometry',
     surface: 'SurfaceTear',
+    appearance: 'computeCutDeformation',
   })) {
     const entry = await import(`packanimator/${path}`);
     assert.equal(typeof entry[name], 'function');
@@ -34,7 +35,7 @@ test('all non-browser subpaths import and expose their documented API', async ()
 test('release manifest is MIT, private pending publication and has no runtime dependencies', () => {
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.author, 'Sherif Ramadan');
-  assert.equal(pkg.version, '0.1.0-alpha.3.1');
+  assert.equal(pkg.version, '0.1.0-alpha.4');
   assert.equal(pkg.private, true);
   assert.deepEqual(pkg.dependencies ?? {}, {});
   assert.match(

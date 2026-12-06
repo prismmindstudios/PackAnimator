@@ -26,6 +26,31 @@
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
         gap: 16px;
       }
+      .controls {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+        padding: 16px;
+        margin-block: 16px;
+        border: 1px solid #3b3654;
+        border-radius: 12px;
+      }
+      .controls label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .controls input[type='checkbox'] {
+        align-self: start;
+      }
+      .controls input[type='range'] {
+        width: 100%;
+        accent-color: #c6b2f4;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
       rip-pack {
         border: 1px solid #3b3654;
       }
@@ -34,7 +59,7 @@
   <body>
     <main>
       <p><a href="../index.html">Documentation</a></p>
-      <h1>Freeform laboratory</h1>
+      <h1>Freeform and Surface Appearance Laboratory</h1>
       <p>
         Start on the wrapper or in the surrounding space, then swipe across the foil in any
         direction. Try a vertical split, a curved cut, or several separate cuts and connect them. A
@@ -44,6 +69,43 @@
         Compare the default SVG surface with the wireframe representation. Reset to try another
         path. Enable sound if desired.
       </p>
+      <p>
+        Tune edge curl, crease contrast and spectral reflections. Changing a setting resets both
+        packs. The wireframe remains an unshaded reference for the actual mesh topology.
+      </p>
+      <div class="controls">
+        <label>
+          Material
+          <select id="surface-material">
+            <option value="foil">Metallic foil</option>
+            <option value="paper">Paper</option>
+            <option value="plastic">Plastic</option>
+            <option value="cardboard">Cardboard</option>
+          </select>
+        </label>
+        <label>
+          Advanced appearance
+          <input id="surface-advanced" type="checkbox" checked />
+        </label>
+        <label>
+          Edge curl <output id="surface-curl-value" for="surface-curl"></output>
+          <input id="surface-curl" type="range" min="0" max="1" step="0.05" />
+        </label>
+        <label>
+          Creases <output id="surface-crease-value" for="surface-crease"></output>
+          <input id="surface-crease" type="range" min="0" max="1" step="0.05" />
+        </label>
+        <label>
+          Holographic finish
+          <output id="surface-holographic-value" for="surface-holographic"></output>
+          <input id="surface-holographic" type="range" min="0" max="1" step="0.05" />
+        </label>
+        <button id="surface-defaults" type="button">Restore material defaults</button>
+      </div>
+      <details>
+        <summary>Current configuration (JSON)</summary>
+        <pre id="surface-config"></pre>
+      </details>
       <div class="packs">
         <rip-pack id="standard" heading="Freeform SVG"></rip-pack>
         <rip-pack id="wireframe" heading="Freeform wireframe"></rip-pack>

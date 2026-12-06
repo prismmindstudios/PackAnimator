@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-alpha.4 (release candidate)
+- Add deterministic two-sided cut-edge fold bands, shadows and crease highlights to the full-surface SVG renderer.
+- Add material-specific spectral lighting, pointer response, and flexible fragment reveal animation.
+- Add typed appearance controls and a renderer-independent appearance module.
+- Expand the Freeform Laboratory with material and appearance settings and JSON configuration.
+- Preserve the existing mesh topology, opening condition, gesture capture, audio and wireframe reference.
+
 ## 0.1.0-alpha.3.1 (release candidate)
 - Capture full-surface gestures from the surrounding stage, while clipping cuts and lighting to the foil; test outside-in mouse and touch gestures.
 - Replace bounded freeform interaction with full-surface, bidirectional 2D mesh cuts, disconnected region detection and independent SVG piece removal.
