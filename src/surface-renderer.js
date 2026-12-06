@@ -1,3 +1,9 @@
+import {
+  computeCutDeformation,
+  computeSurfaceLighting,
+  resolveSurfaceAppearance,
+} from './surface-appearance.js';
+
 const surfaceSVGNamespace = 'http://www.w3.org/2000/svg';
 
 function surfaceNode(doc, name, attrs = {}) {
@@ -17,6 +23,9 @@ export class SVGSurfaceLayer {
     this.svg = svg;
     this.doc = svg.ownerDocument;
     this.wireframe = wireframe;
+    this.appearance = resolveSurfaceAppearance(renderer.surfaceMaterial);
+    this.advanced = !wireframe && this.appearance.enabled;
+    this.bounds = { left: 88, right: 292, top: 60, bottom: 350 };
     this.gap = 1.5 + 1.5 * (renderer.surfaceMaterial?.flexibility ?? 1);
     const upper = renderer.part('upper');
     const lower = renderer.part('lower');
@@ -51,12 +60,81 @@ export class SVGSurfaceLayer {
     });
     this.mask.append(this.maskCut);
     this.defs.append(this.mask);
+    if (this.advanced) this.createLighting();
     this.layer = surfaceNode(this.doc, 'g', { 'data-surface-layer': '', 'pointer-events': 'none' });
     svg.insertBefore(this.layer, renderer.part('guide') ?? renderer.part('hit'));
     this.clips = [];
     this.pieces = [];
     this.animations = [];
     this.opening = false;
+  }
+
+  createLighting() {
+    this.spectrum = surfaceNode(this.doc, 'linearGradient', {
+      id: `${this.prefix}-spectrum`,
+      gradientUnits: 'userSpaceOnUse',
+    });
+    for (const [offset, color, opacity] of [
+      [0, '#80eaff', 0],
+      [0.28, '#6764ff', 0.12],
+      [0.42, '#82eafa', 0.7],
+      [0.49, '#caffb2', 1],
+      [0.55, '#ffe5aa', 0.85],
+      [0.63, '#fda2ee', 0.7],
+      [0.8, '#8d8dff', 0.12],
+      [1, '#80eaff', 0],
+    ]) {
+      this.spectrum.append(
+        surfaceNode(this.doc, 'stop', {
+          offset,
+          'stop-color': color,
+          'stop-opacity': opacity,
+        })
+      );
+    }
+    this.defs.append(this.spectrum);
+  }
+
+  setPointer(pointer) {
+    if (!this.advanced) return;
+    // Retain the last direction on release, but reset explicitly on controller reset.
+    if (pointer) this.pointer = { x: pointer.x, y: pointer.y };
+    this.lighting = computeSurfaceLighting(this.bounds, this.appearance, this.pointer);
+    for (const key of ['x1', 'y1', 'x2', 'y2']) {
+      this.spectrum.setAttribute(key, this.lighting[key]);
+    }
+  }
+
+  addAppearance(masked) {
+    const overlay = surfaceNode(this.doc, 'rect', {
+      x: 88,
+      y: 60,
+      width: 204,
+      height: 290,
+      fill: `url(#${this.prefix}-spectrum)`,
+      opacity: this.lighting?.spectralOpacity ?? 0,
+      'data-surface-spectrum': '',
+    });
+    const shadow = surfaceNode(this.doc, 'path', {
+      fill: '#170e24',
+      opacity: 0.28 + this.appearance.curl * 0.25,
+      'data-surface-shadow': '',
+    });
+    const fold = surfaceNode(this.doc, 'path', {
+      fill: '#f4e8ff',
+      opacity: 0.13 + this.appearance.reflectivity * 0.37,
+      'data-surface-fold': '',
+    });
+    const crease = surfaceNode(this.doc, 'path', {
+      fill: 'none',
+      stroke: '#221530',
+      'stroke-width': 1.2,
+      'stroke-opacity': this.appearance.crease * 0.54,
+      'stroke-linecap': 'round',
+      'data-surface-crease': '',
+    });
+    masked.append(overlay, shadow, fold, crease);
+    return { shadow, fold, crease };
   }
 
   clearPieces() {
@@ -97,6 +175,7 @@ export class SVGSurfaceLayer {
     } else {
       for (const node of this.art) masked.append(node.cloneNode(true));
     }
+    const deformation = this.advanced ? this.addAppearance(masked) : null;
     const edge = surfaceNode(this.doc, 'path', {
       fill: 'none',
       stroke: this.wireframe ? '#fbbf24' : '#f2dcff',
@@ -107,7 +186,7 @@ export class SVGSurfaceLayer {
     masked.append(edge);
     outer.append(masked);
     this.layer.append(outer);
-    this.pieces.push({ outer, edge, centroid: region.centroid });
+    this.pieces.push({ outer, edge, deformation, centroid: region.centroid });
   }
 
   render(geometry, opening) {
@@ -139,7 +218,22 @@ export class SVGSurfaceLayer {
         this.addPiece({ centroid: [190, 205] }, 0, false);
       }
     }
-    for (const { edge } of this.pieces) edge.setAttribute('d', cuts);
+    const deformation = this.advanced
+      ? computeCutDeformation(geometry.edges, this.appearance)
+      : null;
+    const paths = deformation && {
+      fold: deformation.folds.map((points) => surfacePath(points, true)).join(' '),
+      shadow: deformation.shadows.map((points) => surfacePath(points, true)).join(' '),
+      crease: deformation.creases.map((points) => surfacePath(points)).join(' '),
+    };
+    for (const piece of this.pieces) {
+      piece.edge.setAttribute('d', cuts);
+      if (paths) {
+        for (const key of ['fold', 'shadow', 'crease']) {
+          piece.deformation[key].setAttribute('d', paths[key]);
+        }
+      }
+    }
   }
 
   beginReveal({ duration, reducedMotion }) {
@@ -154,17 +248,25 @@ export class SVGSurfaceLayer {
       }
       const scale = 180 / Math.max(1, Math.hypot(dx, dy));
       outer.style.transformOrigin = `${centroid[0]}px ${centroid[1]}px`;
+      const direction = dx < 0 ? -1 : 1;
+      const curl = this.advanced ? this.appearance.curl : 0;
+      const fold = curl
+        ? ` skewX(${direction * 16 * curl}deg) scale(${1 - 0.12 * curl}, ${1 - 0.22 * curl})`
+        : '';
+      const frames = [{ transform: 'translate(0px, 0px)', opacity: 1 }];
+      if (curl) {
+        frames.push({
+          transform: `translate(${dx * scale * 0.24}px, ${dy * scale * 0.24}px) rotate(${direction * 8}deg)${fold}`,
+          opacity: 1,
+          offset: 0.38,
+        });
+      }
+      frames.push({
+        transform: `translate(${dx * scale}px, ${dy * scale}px) rotate(${direction * 18}deg)${fold}`,
+        opacity: 0,
+      });
       this.animations.push(
-        outer.animate(
-          [
-            { transform: 'translate(0px, 0px)', opacity: 1 },
-            {
-              transform: `translate(${dx * scale}px, ${dy * scale}px) rotate(${dx < 0 ? -18 : 18}deg)`,
-              opacity: 0,
-            },
-          ],
-          { duration, easing: 'ease-in', fill: 'forwards' }
-        )
+        outer.animate(frames, { duration, easing: 'ease-in', fill: 'forwards' })
       );
     }
   }

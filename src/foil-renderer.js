@@ -76,7 +76,10 @@ export class SVGFoilRenderer {
   }
 
   renderSurface(geometry, opening, wireframe = false) {
-    this.surfaceLayer ??= new SVGSurfaceLayer(this, wireframe);
+    if (!this.surfaceLayer) {
+      this.surfaceLayer = new SVGSurfaceLayer(this, wireframe);
+      this.surfaceLayer.setPointer(this.surfacePointer ?? null);
+    }
     this.surfaceLayer.render(geometry, opening);
   }
 
@@ -85,6 +88,8 @@ export class SVGFoilRenderer {
   }
 
   setPointer(pointer) {
+    this.surfacePointer = pointer;
+    this.surfaceLayer?.setPointer(pointer);
     const glow = this.part('glow');
     glow.setAttribute('opacity', pointer?.glow ? '1' : '0');
     if (!pointer) return;

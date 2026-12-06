@@ -1,6 +1,14 @@
-# PackAnimator 0.1.0-alpha.3.1
+# PackAnimator 0.1.0-alpha.4
 
 Experimental framework-independent browser animation library. Predetermined fictional collectibles only; no payments, random selection or runtime dependencies. RipLab is the planned PHP reference application. MIT licensed (Copyright (c) 2026 Sherif Ramadan). This is a private release candidate pending final publication checks.
+
+## Surface appearance (alpha.4)
+
+The full-surface SVG renderer now shades cut edges with deterministic curl bands and creases,
+adds material-dependent pointer-responsive spectral reflections, and flexes fragments during
+reveal. Open the [Freeform and Surface Appearance Laboratory](demo/freeform-lab.html) to compare
+materials and tune the visual settings. See [appearance API](APPEARANCE.md). Set
+`material: { preset: 'foil', appearance: false }` to retain the alpha.3.1 visual style.
 
 ## Freeform tearing
 

@@ -1,6 +1,6 @@
 {
   "name": "packanimator",
-  "version": "0.1.0-alpha.3.1",
+  "version": "0.1.0-alpha.4",
   "private": true,
   "type": "module",
   "exports": {
@@ -68,6 +68,10 @@
     "./surface": {
       "types": "./src/surface-tear.d.ts",
       "import": "./src/surface-tear.js"
+    },
+    "./appearance": {
+      "types": "./src/surface-appearance.d.ts",
+      "import": "./src/surface-appearance.js"
     }
   },
   "scripts": {
@@ -108,7 +112,8 @@
     "SECURITY.md",
     "dist",
     "RENDERERS.md",
-    "FREEFORM.md"
+    "FREEFORM.md",
+    "APPEARANCE.md"
   ],
   "sideEffects": [
     "./src/browser.js",

@@ -22,3 +22,8 @@ export {
 } from './foil-geometry.js';
 export { SVGFoilRenderer, createFoilRenderer } from './foil-renderer.js';
 export { SurfaceTear, surfaceTearBounds } from './surface-tear.js';
+export {
+  resolveSurfaceAppearance,
+  computeSurfaceLighting,
+  computeCutDeformation,
+} from './surface-appearance.js';

@@ -5,6 +5,7 @@ async (files) => {
     'scheduler.js',
     'physics.js',
     'effects.js',
+    'surface-appearance.js',
     'materials.js',
     'tear-audio.js',
     'template.js',

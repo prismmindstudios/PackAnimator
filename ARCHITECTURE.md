@@ -1,4 +1,4 @@
-# PackAnimator architecture — alpha.3.1
+# PackAnimator architecture — alpha.4
 
 ## Boundaries
 
@@ -10,6 +10,11 @@
 - Host: provides predetermined card records and controls application state. No selection, payment or valuation functionality is included.
 
 Freeform mode uses a 2D cell adjacency graph (`surface-tear.js`). Cut edges remove graph adjacency; connected regions are flood-filled and represented as polygons. `surface-renderer.js` draws masked cuts and animates clipped regions. The optional `renderSurface` contract carries topology independently of the DOM. `profile` retains alpha.3 bounded geometry. The controller still owns input, audio and reveal. See [FREEFORM.md](FREEFORM.md) for scope and limitations.
+
+The alpha.4 appearance module computes deterministic optical and cut-edge geometry separately
+from the tear graph. SVG appearance is clipped by the original cut mask and region clips;
+no rendering option changes connectivity, tear resistance, or the opening threshold.
+See [APPEARANCE.md](APPEARANCE.md).
 
 ## Lifecycle and compatibility
 

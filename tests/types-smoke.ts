@@ -33,3 +33,15 @@ surface.trace({ x: 190, y: 60 }, { x: 190, y: 350 });
 const surfaceGeometry: SurfaceGeometry = surface.snapshot();
 const freeformOptions: PackOptions = { tearMode: 'freeform', renderer };
 void [surfaceGeometry, freeformOptions];
+
+import {
+  computeCutDeformation,
+  computeSurfaceLighting,
+  resolveSurfaceAppearance,
+} from 'packanimator/appearance';
+const finish = resolveSurfaceAppearance(
+  resolveMaterial({ preset: 'foil', appearance: { curl: 0.8 } })
+);
+const lighting = computeSurfaceLighting(surfaceGeometry.bounds, finish, { x: 190, y: 205 });
+const deformation = computeCutDeformation(surfaceGeometry.edges, finish);
+void [lighting, deformation];

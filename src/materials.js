@@ -1,3 +1,5 @@
+import { resolveSurfaceAppearance } from './surface-appearance.js';
+
 /** Artistic material presets, not measured physical constants. */
 const presets = {
   foil: {
@@ -63,6 +65,8 @@ export function resolveMaterial(input = 'foil') {
     ['texture', 0, 1],
   ])
     bounded(p.audio[key], min, max, key);
+  resolveSurfaceAppearance(p);
+  if (p.appearance && typeof p.appearance === 'object') p.appearance = { ...p.appearance };
   return p;
 }
 /** Add normalized traversal distance; legacy foil tears immediately on contact. */
