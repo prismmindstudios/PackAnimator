@@ -1,4 +1,8 @@
-# PackAnimator architecture — alpha.6
+# PackAnimator architecture — beta.1
+
+## Beta verification boundary
+
+The runtime API is feature-frozen for beta.1. `scripts/check-package.js` verifies the installed tarball rather than relying on self-reference imports. `scripts/check-frameworks.js` builds real consumer fixtures in a disposable directory; framework runtimes remain outside the package. Heading changes are presentational and do not recreate the controller. Configuration identity changes remain an explicit reset boundary.
 
 ## Optional adapters
 

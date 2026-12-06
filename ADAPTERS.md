@@ -30,7 +30,7 @@ mounted.update({ onEvent: (event) => console.log(event.detail) });
 mounted.destroy();
 ```
 
-The adapter owns only the element it mounts. Destroy is idempotent. A changed configuration identity or heading resets the pack. Keep configuration objects stable and replace them intentionally. Updating only the callback does not reset. Import/register the web component on the client before mounting; optional modules themselves are safe to import on the server. No framework code is loaded by PackAnimator.
+The adapter owns only the element it mounts. Destroy is idempotent. A changed configuration identity resets the pack. Heading and callback updates preserve the mounted controller, including partial tears. An omitted or empty heading restores the default heading. Keep configuration objects stable and replace them intentionally. Updating only the callback does not reset. Import/register the web component on the client before mounting; optional modules themselves are safe to import on the server. No framework code is loaded by PackAnimator.
 
 ## React
 
@@ -58,4 +58,4 @@ const config = { tearMode: 'freeform' };
 Vue.createApp({ render: () => Vue.h(Pack, { config }) }).mount('#app');
 ```
 
-The adapter uses `onMounted`, a shallow `watch`, and `onBeforeUnmount`. Replace configuration rather than deeply mutating it. Vue is supplied by the application. No framework runtime is bundled. The initial release verifies lifecycle contracts and browser mounting; actual React/Vue integration matrices remain a release follow-up.
+The adapter uses `onMounted`, a shallow `watch`, and `onBeforeUnmount`. Replace configuration rather than deeply mutating it. Vue is supplied by the application. No framework runtime is bundled. Beta.1 adds a real-framework CI gate using an installed package tarball, React 18/19 development StrictMode and Vue 3. Run `npm run build` then `npm run test:frameworks` (registry access and Playwright Chromium required). Set `PACK_REACT_VERSION=18.3.1` to exercise React 18 instead of the default React 19. The gate also checks server rendering and cleanup; its results must pass before release acceptance. Framework-specific runtime dependencies are installed only in a temporary consumer directory.

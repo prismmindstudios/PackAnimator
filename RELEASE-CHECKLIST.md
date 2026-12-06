@@ -1,23 +1,28 @@
-# Release gate — 0.1.0-alpha.1
+# Release gates — 0.1.0-beta.1
 
-This archive is a candidate, not a public release. Do not remove `private: true` until publication has been approved.
+The alpha feature set is frozen. This is a beta development milestone, not npm publication. Keep `private: true` until the maintainer explicitly approves publication.
 
-## Prepared
+## Established baseline
 
-- MIT LICENSE and governance documents, with copyright notice for Sherif Ramadan.
-- ESM package entries, declaration subpaths, browser bundle and npm allowlist.
-- Local documentation hub, all offline demos, release and architecture notes.
-- SSR-safe root and explicit/automatic browser registration choices.
-- CI matrix for Chromium, Firefox, WebKit; code quality workflow with read-only default permissions.
-- Issue and PR templates, code-quality configuration and new package tests.
+- MIT licensing and governance, canonical GitHub repository, ESM exports and TypeScript declarations.
+- SVG default renderer, optional Canvas full-surface renderer, native component, optional React/Vue factories, Studio and specialist labs.
+- Alpha.6 cross-browser, formatting and quality CI passed at the released baseline.
 
-## Pending before public launch
+## Required beta.1 checks
 
-- Confirm npm name availability and repository/branding ownership; configure the canonical repository and issue URLs.
-- Install development tooling, review transitive dependencies, generate and commit package-lock.json; run lint and dedicated formatting pass, rebuild, rerun tests, then enforce format check and use npm ci in CI.
-- Run Firefox and WebKit matrix, verify real Safari/iOS and Chromebook devices, and validate conventional HTTP hosting and framework integration.
-- Owner confirms code and artwork provenance and rights; complete security, accessibility and public API review.
-- Configure GitHub private vulnerability reporting, a private community conduct reporting path, protected main branch and required CI checks. Review GitHub Actions pinning and release permissions.
-- Verify tarball content and local installation, then sign off on version and documentation. Remove private flag only when authorized to publish; use an alpha npm dist-tag (e.g. npm publish --tag alpha) rather than latest. Establish npm account security and release workflow before actual upload.
+- [ ] Verify the feature branch against the alpha.6 tag and confirm no unintended API changes.
+- [ ] Run `npm ci`, formatting, lint, type checks, build and all three browser suites.
+- [ ] Run `npm run test:package` after building to check the installed tarball, its exports and consumer types.
+- [ ] Pass both Framework interoperability CI jobs (real React 18/19, Vue 3, server rendering and Chromium lifecycle checks). These tests install exact direct dependency versions into a disposable consumer; transitive resolutions are not yet locked.
+- [ ] Check the keyboard opening/reset path, outside-in touch gestures, heading changes during partial tearing and renderer cleanup on a physical Chromebook; test real Safari/iOS separately.
+- [ ] Compare SVG/Canvas responsiveness and memory under repeat reveals and multiple instances. Record measured results rather than assuming one backend is faster.
 
-No publication, remote repository changes, security contact configuration or CI execution has been performed on the user's behalf.
+## Before the first public npm release
+
+- [ ] Confirm registry name availability, account ownership, 2FA and trusted publishing permissions. Do not publish under `latest` during beta.
+- [ ] Review dependencies, action pinning, security contacts, private vulnerability reporting and branch protection. Add the new CI gate to required checks.
+- [ ] Complete accessibility review with keyboard, reduced motion, contrast and screen-reader checks; document known limitations.
+- [ ] Complete code and artwork provenance review, API stability sign-off, browser compatibility matrix and final tarball review.
+- [ ] Approve the release candidate and public publication separately. Remove `private: true` only when authorized.
+
+A checked box must reflect actual verification; the existence of a test or workflow does not mean it has passed.

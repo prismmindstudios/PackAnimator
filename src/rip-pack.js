@@ -32,8 +32,13 @@ export class RipPack extends HTMLElement {
   disconnectedCallback() {
     this.unmount();
   }
-  attributeChangedCallback() {
-    if (this.isConnected) this.mount();
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (!this.isConnected || oldValue === newValue) return;
+    if (name === 'heading' && this.animator) {
+      this.shadowRoot.querySelector('h1').textContent = newValue || 'Collectible pack';
+      return;
+    }
+    this.mount();
   }
   unmount() {
     for (const off of this._off ?? []) off();
