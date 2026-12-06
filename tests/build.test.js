@@ -14,6 +14,7 @@ const entries = [
   ['timeline-lab.html', 'timeline-lab.js', 'timeline-lab.html'],
   ['material-lab.html', 'material-lab.js', 'material-lab.html'],
   ['performance-lab.html', 'performance-lab.js', 'performance-lab.html'],
+  ['studio.html', 'studio.js', 'studio.html'],
 ];
 
 function checkOutputs(directory) {
@@ -27,7 +28,7 @@ function checkOutputs(directory) {
   }
   const template = readFileSync(join(directory, 'src/template.js'), 'utf8');
   assert.match(template, /data-component-root/);
-  assert.match(template, /PACKANIMATOR \/ ALPHA\.4/);
+  assert.match(template, /PACKANIMATOR \/ ALPHA\.5/);
   assert.match(template, /Enable reactive tear sound/);
   assert.doesNotMatch(template, /Three fictional cards await/);
   execFileSync(process.execPath, ['--check', join(directory, 'dist/packanimator.browser.js')]);

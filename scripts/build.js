@@ -127,3 +127,19 @@ await buildLab({
   entry: 'performance-lab.js',
   modules: browserSource + diagnostics,
 });
+
+// Studio uses the same browser bundle and embedded fictional artwork as Atlas.
+const studioModel = stripImports(await read('../demo/studio-model.js')).replace(/^export /gm, '');
+const studioSource = `${browserSource}${diagnostics}\nconst studioArt = ${serializedOptions};\n${studioModel}`;
+const studioHTML = (await read('../demo/studio.html'))
+  .replace('href="../index.html"', 'href="index.html"')
+  .replace('href="freeform-lab.html"', 'href="demo/freeform-lab.html"');
+await write(
+  '../studio.html',
+  inlineModuleScript(
+    studioHTML,
+    'studio.js',
+    `${studioSource}\n${stripImports(await read('../demo/studio.js'))}`
+  )
+);
+console.log('Built studio.html');
