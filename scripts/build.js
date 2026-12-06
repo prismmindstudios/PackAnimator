@@ -51,6 +51,8 @@ const files = [
   'timeline',
   'presentation',
   'foil-geometry',
+  'surface-tear',
+  'surface-renderer',
   'foil-renderer',
   'pack-animator',
   'template',

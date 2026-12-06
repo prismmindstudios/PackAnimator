@@ -1,4 +1,4 @@
-# PackAnimator architecture — alpha.3
+# PackAnimator architecture — alpha.3.1
 
 ## Boundaries
 
@@ -9,7 +9,7 @@
 - Effects and presentation: composable effects share a frame loop, but EffectManager and CardPresentation require DOM containers. Core default renderer is SVG/CSS; no WebGL requirement.
 - Host: provides predetermined card records and controls application state. No selection, payment or valuation functionality is included.
 
-Freeform mode uses a bounded sampled seam profile, independent of rendering technology. The controller retains input, audio and reveal ownership; the renderer still receives the same polygon and polyline snapshots. See [FREEFORM.md](FREEFORM.md) for scope and limitations.
+Freeform mode uses a 2D cell adjacency graph (`surface-tear.js`). Cut edges remove graph adjacency; connected regions are flood-filled and represented as polygons. `surface-renderer.js` draws masked cuts and animates clipped regions. The optional `renderSurface` contract carries topology independently of the DOM. `profile` retains alpha.3 bounded geometry. The controller still owns input, audio and reveal. See [FREEFORM.md](FREEFORM.md) for scope and limitations.
 
 ## Lifecycle and compatibility
 

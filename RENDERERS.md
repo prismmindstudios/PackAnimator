@@ -18,6 +18,20 @@ represented in the JSON `config` attribute. The factory receives `{ root, stage,
 svg }`, the existing DOM host elements. Never remove the transparent SVG hit area
 or change its coordinate system. Renderers should not add competing gesture handlers.
 
+## Full-surface topology (alpha.3.1)
+
+Custom renderers may additionally implement `renderSurface(geometry, opening)`.
+It is required only when `tearMode: 'freeform'` is selected. A renderer lacking
+this method is rejected rather than silently drawing the wrong geometry. The
+snapshot contains `bounds`, `edges`, `regions` (each with `cells`, `centroid`, and
+`polygons`), `detachedFraction`, `separated`, and `progress`. Polygons within a
+region form a union of nonoverlapping grid runs. `opening` is true during the
+removal/reveal lifecycle, even when the accessible open button was used with no
+cuts. `beginReveal` can animate the regions; `setVisible` and `destroy` retain
+existing responsibilities. The SVG and reference wireframe adapters support
+this mode. The old `render(geometry)` contract is unchanged for `seam` and
+`profile`.
+
 ## Contract
 
 | Method | Purpose |

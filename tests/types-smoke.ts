@@ -26,3 +26,10 @@ const geometry = computeFoilGeometry({
   roughness: 1,
 });
 void [rendererOptions, geometry];
+
+import { SurfaceTear, type SurfaceGeometry } from 'packanimator/surface';
+const surface = new SurfaceTear({ segments: 48 });
+surface.trace({ x: 190, y: 60 }, { x: 190, y: 350 });
+const surfaceGeometry: SurfaceGeometry = surface.snapshot();
+const freeformOptions: PackOptions = { tearMode: 'freeform', renderer };
+void [surfaceGeometry, freeformOptions];

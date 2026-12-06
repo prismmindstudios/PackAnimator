@@ -7,6 +7,7 @@ test('root entry imports without DOM globals or component registration', async (
   const core = await import('packanimator');
   assert.equal(typeof core.PackAnimator, 'function');
   assert.equal(typeof core.Spring, 'function');
+  assert.equal(typeof core.SurfaceTear, 'function');
   assert.equal(typeof core.RipPack, 'undefined');
   assert.equal(typeof core.registerRipPack, 'undefined');
   assert.equal(core.resolveMaterial('foil').resistance, 1);
@@ -24,6 +25,7 @@ test('all non-browser subpaths import and expose their documented API', async ()
     diagnostics: 'FrameDiagnostics',
     renderer: 'SVGFoilRenderer',
     geometry: 'computeFoilGeometry',
+    surface: 'SurfaceTear',
   })) {
     const entry = await import(`packanimator/${path}`);
     assert.equal(typeof entry[name], 'function');
@@ -32,7 +34,7 @@ test('all non-browser subpaths import and expose their documented API', async ()
 test('release manifest is MIT, private pending publication and has no runtime dependencies', () => {
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.author, 'Sherif Ramadan');
-  assert.equal(pkg.version, '0.1.0-alpha.3');
+  assert.equal(pkg.version, '0.1.0-alpha.3.1');
   assert.equal(pkg.private, true);
   assert.deepEqual(pkg.dependencies ?? {}, {});
   assert.match(

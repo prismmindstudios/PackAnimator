@@ -1507,6 +1507,381 @@ function traceFreeformTear({
   return { newSegments, distance: Math.hypot(b.x - a.x, b.y - a.y) };
 }
 
+/** A bounded grid of material cells. A cut removes adjacency across a grid edge. */
+const surfaceTearBounds = Object.freeze({ left: 88, right: 292, top: 60, bottom: 350 });
+
+function surfaceClip(from, to, bounds) {
+  let start = 0;
+  let end = 1;
+  for (const [origin, delta, min, max] of [
+    [from.x, to.x - from.x, bounds.left, bounds.right],
+    [from.y, to.y - from.y, bounds.top, bounds.bottom],
+  ]) {
+    if (!delta) {
+      if (origin < min || origin > max) return null;
+      continue;
+    }
+    const a = (min - origin) / delta;
+    const b = (max - origin) / delta;
+    start = Math.max(start, Math.min(a, b));
+    end = Math.min(end, Math.max(a, b));
+    if (end <= start) return null;
+  }
+  const at = (t) => ({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t });
+  return [at(start), at(end)];
+}
+
+class SurfaceTear {
+  constructor({ segments = 48, resistance = 1 } = {}) {
+    if (!Number.isInteger(segments) || segments < 8 || segments > 200)
+      throw new RangeError('Surface segments must be 8–200');
+    if (!Number.isFinite(resistance) || resistance < 1 || resistance > 3)
+      throw new RangeError('Surface resistance must be 1–3');
+    this.bounds = surfaceTearBounds;
+    // Bound work and memory even for configurations with very high seam resolution.
+    this.columns = Math.min(segments, 96);
+    this.rows = Math.round((this.columns * 290) / 204);
+    this.dx = 204 / this.columns;
+    this.dy = 290 / this.rows;
+    this.resistance = resistance;
+    this.reset();
+  }
+
+  reset() {
+    this.cuts = new Map();
+    this.effort = new Map();
+    this.length = 0;
+    this.detachedFraction = 0;
+    this.regions = this.partition();
+  }
+
+  get hasEffort() {
+    return this.effort.size > 0 || this.cuts.size > 0;
+  }
+
+  get separated() {
+    return this.detachedFraction >= 0.05;
+  }
+
+  get progress() {
+    return this.separated ? 1 : Math.min(0.95, (this.length / 204) * 0.9);
+  }
+
+  // A horizontal edge H(x,y) joins (x,y) to (x+1,y). V joins (x,y) to (x,y+1).
+  key(x, y, axis) {
+    return `${axis}:${x}:${y}`;
+  }
+
+  point(x, y) {
+    return [this.bounds.left + x * this.dx, this.bounds.top + y * this.dy];
+  }
+
+  addEdge(x, y, nx, ny) {
+    const axis = x === nx ? 'v' : 'h';
+    const a = Math.min(x, nx);
+    const b = Math.min(y, ny);
+    // The perimeter is already a free edge, not something that can be torn.
+    if (axis === 'h' ? b === 0 || b === this.rows : a === 0 || a === this.columns) return 0;
+    const key = this.key(a, b, axis);
+    if (this.cuts.has(key)) return 0;
+    const effort = (this.effort.get(key) ?? 0) + 1;
+    if (effort < this.resistance) {
+      this.effort.set(key, effort);
+      return 0;
+    }
+    this.effort.delete(key);
+    this.cuts.set(key, [
+      this.point(a, b),
+      this.point(a + (axis === 'h' ? 1 : 0), b + (axis === 'v' ? 1 : 0)),
+    ]);
+    this.length += axis === 'h' ? this.dx : this.dy;
+    return 1;
+  }
+
+  trace(from, to) {
+    if (![from.x, from.y, to.x, to.y].every(Number.isFinite))
+      throw new TypeError('Surface points must be finite');
+    const clipped = surfaceClip(from, to, this.bounds);
+    if (!clipped) return { newSegments: 0, distance: 0 };
+    const [a, b] = clipped;
+    const ax = (a.x - this.bounds.left) / this.dx;
+    const ay = (a.y - this.bounds.top) / this.dy;
+    const bx = (b.x - this.bounds.left) / this.dx;
+    const by = (b.y - this.bounds.top) / this.dy;
+    const snap = (n, max) => Math.max(0, Math.min(max, Math.round(n)));
+    let x = snap(ax, this.columns);
+    let y = snap(ay, this.rows);
+    const ex = snap(bx, this.columns);
+    const ey = snap(by, this.rows);
+    const sx = Math.sign(ex - x);
+    const sy = Math.sign(ey - y);
+    let newSegments = 0;
+    // Traverse nearest-vertex cells at actual parametric crossing times. Resolve
+    // exact corner ties consistently in both travel directions.
+    while (x !== ex || y !== ey) {
+      const tx = x === ex ? Infinity : (x + sx * 0.5 - ax) / (bx - ax);
+      const ty = y === ey ? Infinity : (y + sy * 0.5 - ay) / (by - ay);
+      const stepX = tx < ty - 1e-10 || (Math.abs(tx - ty) <= 1e-10 && sx > 0);
+      const nx = x + (stepX ? sx : 0);
+      const ny = y + (stepX ? 0 : sy);
+      newSegments += this.addEdge(x, y, nx, ny);
+      x = nx;
+      y = ny;
+    }
+    if (newSegments) {
+      this.regions = this.partition();
+      const largest = Math.max(...this.regions.map((region) => region.cells));
+      this.detachedFraction = 1 - largest / (this.columns * this.rows);
+    }
+    return { newSegments, distance: Math.hypot(b.x - a.x, b.y - a.y) };
+  }
+
+  // Flood-fill the remaining cell graph. Consecutive cells in each row become
+  // rectangular polygons; the union is the exact region of this discrete mesh.
+  partition() {
+    const { columns: cols, rows } = this;
+    const labels = new Int32Array(cols * rows).fill(-1);
+    const regions = [];
+    const queue = new Int32Array(labels.length);
+    for (let seed = 0; seed < labels.length; seed++) {
+      if (labels[seed] !== -1) continue;
+      const id = regions.length;
+      labels[seed] = id;
+      queue[0] = seed;
+      let head = 0;
+      let tail = 1;
+      let sumX = 0;
+      let sumY = 0;
+      const visit = (n, key) => {
+        if (labels[n] !== -1 || this.cuts.has(key)) return;
+        labels[n] = id;
+        queue[tail++] = n;
+      };
+      while (head < tail) {
+        const cell = queue[head++];
+        const x = cell % cols;
+        const y = Math.floor(cell / cols);
+        sumX += x + 0.5;
+        sumY += y + 0.5;
+        if (x > 0) visit(cell - 1, this.key(x, y, 'v'));
+        if (x + 1 < cols) visit(cell + 1, this.key(x + 1, y, 'v'));
+        if (y > 0) visit(cell - cols, this.key(x, y, 'h'));
+        if (y + 1 < rows) visit(cell + cols, this.key(x, y + 1, 'h'));
+      }
+      regions.push({ cells: tail, centroid: this.point(sumX / tail, sumY / tail), polygons: [] });
+    }
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; ) {
+        const id = labels[y * cols + x];
+        let end = x + 1;
+        while (end < cols && labels[y * cols + end] === id) end++;
+        regions[id].polygons.push([
+          this.point(x, y),
+          this.point(end, y),
+          this.point(end, y + 1),
+          this.point(x, y + 1),
+        ]);
+        x = end;
+      }
+    }
+    return regions;
+  }
+
+  snapshot() {
+    return {
+      bounds: { ...this.bounds },
+      progress: this.progress,
+      detachedFraction: this.detachedFraction,
+      separated: this.separated,
+      edges: Array.from(this.cuts.values(), (edge) => edge.map((p) => [...p])),
+      regions: this.regions.map(({ cells, centroid, polygons }) => ({
+        cells,
+        centroid: [...centroid],
+        polygons: polygons.map((polygon) => polygon.map((p) => [...p])),
+      })),
+    };
+  }
+}
+
+const surfaceSVGNamespace = 'http://www.w3.org/2000/svg';
+
+function surfaceNode(doc, name, attrs = {}) {
+  const node = doc.createElementNS(surfaceSVGNamespace, name);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  return node;
+}
+
+function surfacePath(points, close = false) {
+  return `M${points.map((point) => point.join(',')).join(' L')}${close ? ' Z' : ''}`;
+}
+
+/** Internal SVG implementation. The simulation itself has no DOM dependency. */
+class SVGSurfaceLayer {
+  constructor(renderer, wireframe = false) {
+    const { svg } = renderer;
+    this.svg = svg;
+    this.doc = svg.ownerDocument;
+    this.wireframe = wireframe;
+    this.gap = 1.5 + 1.5 * (renderer.surfaceMaterial?.flexibility ?? 1);
+    const upper = renderer.part('upper');
+    const lower = renderer.part('lower');
+    this.original = [upper, lower].map((node) => [node, node.style.display]);
+    this.art = wireframe
+      ? []
+      : [...lower.children, upper.querySelector('g > rect:nth-of-type(2)')]
+          .filter(Boolean)
+          .map((node) => node.cloneNode(true));
+    for (const [node] of this.original) node.style.display = 'none';
+    this.prefix = `${renderer.part('top-path').parentNode.id}-surface`;
+    this.defs = surfaceNode(this.doc, 'defs');
+    svg.append(this.defs);
+    this.mask = surfaceNode(this.doc, 'mask', {
+      id: `${this.prefix}-mask`,
+      maskUnits: 'userSpaceOnUse',
+      maskContentUnits: 'userSpaceOnUse',
+      x: 88,
+      y: 60,
+      width: 204,
+      height: 290,
+    });
+    this.mask.append(
+      surfaceNode(this.doc, 'rect', { x: 88, y: 60, width: 204, height: 290, fill: 'white' })
+    );
+    this.maskCut = surfaceNode(this.doc, 'path', {
+      fill: 'none',
+      stroke: 'black',
+      'stroke-width': this.gap,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+    });
+    this.mask.append(this.maskCut);
+    this.defs.append(this.mask);
+    this.layer = surfaceNode(this.doc, 'g', { 'data-surface-layer': '', 'pointer-events': 'none' });
+    svg.insertBefore(this.layer, renderer.part('guide') ?? renderer.part('hit'));
+    this.clips = [];
+    this.pieces = [];
+    this.animations = [];
+    this.opening = false;
+  }
+
+  clearPieces() {
+    for (const animation of this.animations) animation.cancel();
+    this.animations = [];
+    for (const clip of this.clips) clip.remove();
+    this.clips = [];
+    this.pieces = [];
+    this.layer.replaceChildren();
+  }
+
+  addPiece(region, index, opening) {
+    const outer = surfaceNode(this.doc, 'g', { 'data-surface-piece': index });
+    const masked = surfaceNode(this.doc, 'g', { mask: `url(#${this.prefix}-mask)` });
+    if (opening) {
+      const id = `${this.prefix}-piece-${index}`;
+      const clip = surfaceNode(this.doc, 'clipPath', { id, clipPathUnits: 'userSpaceOnUse' });
+      clip.append(
+        surfaceNode(this.doc, 'path', {
+          d: region.polygons.map((polygon) => surfacePath(polygon, true)).join(' '),
+        })
+      );
+      this.defs.append(clip);
+      this.clips.push(clip);
+      masked.setAttribute('clip-path', `url(#${id})`);
+    }
+    if (this.wireframe) {
+      masked.append(
+        surfaceNode(this.doc, 'rect', {
+          x: 88,
+          y: 60,
+          width: 204,
+          height: 290,
+          fill: '#123b4b',
+          stroke: '#67e8f9',
+        })
+      );
+    } else {
+      for (const node of this.art) masked.append(node.cloneNode(true));
+    }
+    const edge = surfaceNode(this.doc, 'path', {
+      fill: 'none',
+      stroke: this.wireframe ? '#fbbf24' : '#f2dcff',
+      'stroke-width': this.gap + 2,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+    });
+    masked.append(edge);
+    outer.append(masked);
+    this.layer.append(outer);
+    this.pieces.push({ outer, edge, centroid: region.centroid });
+  }
+
+  render(geometry, opening) {
+    const cuts = geometry.edges.map((edge) => surfacePath(edge)).join(' ');
+    this.maskCut.setAttribute('d', cuts);
+    if (!this.pieces.length || opening !== this.opening) {
+      this.clearPieces();
+      this.opening = opening;
+      // While drawing, one masked sheet suffices. When opening, independently
+      // animate the actual disconnected regions (including holes and branches).
+      if (opening) {
+        const sorted = [...geometry.regions].sort((a, b) => b.cells - a.cells);
+        // Bound DOM cost: group exceptionally numerous tiny scraps into one piece.
+        const pieces = sorted.slice(0, 31);
+        if (sorted.length > 31) {
+          const rest = sorted.slice(31);
+          const cells = rest.reduce((sum, region) => sum + region.cells, 0);
+          pieces.push({
+            cells,
+            centroid: [0, 1].map(
+              (axis) =>
+                rest.reduce((sum, region) => sum + region.centroid[axis] * region.cells, 0) / cells
+            ),
+            polygons: rest.flatMap((region) => region.polygons),
+          });
+        }
+        pieces.forEach((region, index) => this.addPiece(region, index, true));
+      } else {
+        this.addPiece({ centroid: [190, 205] }, 0, false);
+      }
+    }
+    for (const { edge } of this.pieces) edge.setAttribute('d', cuts);
+  }
+
+  beginReveal({ duration, reducedMotion }) {
+    if (reducedMotion) return;
+    for (const { outer, centroid } of this.pieces) {
+      let dx = centroid[0] - 190;
+      let dy = centroid[1] - 205;
+      const length = Math.hypot(dx, dy);
+      if (length < 1) {
+        dx = 0;
+        dy = -1;
+      }
+      const scale = 180 / Math.max(1, Math.hypot(dx, dy));
+      outer.style.transformOrigin = `${centroid[0]}px ${centroid[1]}px`;
+      this.animations.push(
+        outer.animate(
+          [
+            { transform: 'translate(0px, 0px)', opacity: 1 },
+            {
+              transform: `translate(${dx * scale}px, ${dy * scale}px) rotate(${dx < 0 ? -18 : 18}deg)`,
+              opacity: 0,
+            },
+          ],
+          { duration, easing: 'ease-in', fill: 'forwards' }
+        )
+      );
+    }
+  }
+
+  destroy() {
+    this.clearPieces();
+    this.defs.remove();
+    this.layer.remove();
+    for (const [node, display] of this.original) node.style.display = display;
+  }
+}
+
 const foilSVGNamespace = 'http://www.w3.org/2000/svg';
 const foilRendererMethods = [
   'configure',
@@ -1531,6 +1906,10 @@ function createFoilRenderer(context, factory = (host) => new SVGFoilRenderer(hos
     renderer.destroy();
     throw new TypeError('Foil renderer beginReveal must be a function');
   }
+  if (renderer.renderSurface !== undefined && typeof renderer.renderSurface !== 'function') {
+    renderer.destroy();
+    throw new TypeError('Foil renderer renderSurface must be a function');
+  }
   return renderer;
 }
 
@@ -1548,6 +1927,7 @@ class SVGFoilRenderer {
   }
 
   configure({ theme, material }) {
+    this.surfaceMaterial = material;
     this.svg.classList.toggle('custom-art', !!theme.wrapperImage);
     for (const image of this.svg.querySelectorAll('[data-part="wrapper-art"]')) {
       if (theme.wrapperImage) {
@@ -1575,6 +1955,15 @@ class SVGFoilRenderer {
       geometry.folds.map((points) => foilPath(points, true)).join(' ')
     );
     this.part('edge').setAttribute('d', geometry.edges.map((points) => foilPath(points)).join(' '));
+  }
+
+  renderSurface(geometry, opening, wireframe = false) {
+    this.surfaceLayer ??= new SVGSurfaceLayer(this, wireframe);
+    this.surfaceLayer.render(geometry, opening);
+  }
+
+  beginReveal(options) {
+    this.surfaceLayer?.beginReveal(options);
   }
 
   setPointer(pointer) {
@@ -1612,11 +2001,13 @@ class SVGFoilRenderer {
   }
 
   destroy() {
+    this.surfaceLayer?.destroy();
+    this.surfaceLayer = null;
     this.renderParticles([], 0);
   }
 }
 
-/* PackAnimator 0.1.0-alpha.3 — framework-independent animation controller. */
+/* PackAnimator 0.1.0-alpha.3.1 — framework-independent animation controller. */
 let instanceCount = 0;
 class PackAnimator extends EventTarget {
   constructor(root, options = {}) {
@@ -1639,8 +2030,8 @@ class PackAnimator extends EventTarget {
       this.options.tearSegments > 200
     )
       throw new RangeError('tearSegments must be 8–200');
-    if (!['seam', 'freeform'].includes(this.options.tearMode))
-      throw new RangeError('tearMode must be seam or freeform');
+    if (!['seam', 'profile', 'freeform'].includes(this.options.tearMode))
+      throw new RangeError('tearMode must be seam, profile or freeform');
     if (!(this.options.tearThreshold > 0 && this.options.tearThreshold <= 1))
       throw new RangeError('tearThreshold must be in (0,1]');
     this.options.theme = {
@@ -1706,19 +2097,51 @@ class PackAnimator extends EventTarget {
       { root: this.root, svg: this.svg, stage: this.stage },
       options.renderer
     );
+    this.surface =
+      this.options.tearMode === 'freeform'
+        ? new SurfaceTear({ segments: this.N, resistance: this.material.resistance })
+        : null;
+    if (this.surface && typeof this.renderer.renderSurface !== 'function') {
+      this.renderer.destroy();
+      throw new TypeError('Freeform mode requires a renderer with renderSurface()');
+    }
     this.torn = Array(this.N).fill(false);
     this.effort = Array(this.N).fill(0);
     this.freeformPath = Array(this.N + 1).fill(null);
-    if (this.options.tearMode === 'freeform') {
+    if (this.surface || this.options.tearMode === 'profile') {
       const guide = this.$('guide');
       this.originalTearHost = [
+        [this.hit, 'x', this.hit.getAttribute('x')],
+        [this.hit, 'width', this.hit.getAttribute('width')],
         [this.hit, 'y', this.hit.getAttribute('y')],
         [this.hit, 'height', this.hit.getAttribute('height')],
       ];
       if (guide)
         this.originalTearHost.push([guide, 'visibility', guide.getAttribute('visibility')]);
-      this.hit.setAttribute('y', freeformTearBounds.minY);
-      this.hit.setAttribute('height', freeformTearBounds.maxY - freeformTearBounds.minY);
+      const top = this.surface ? surfaceTearBounds.top : freeformTearBounds.minY;
+      const bottom = this.surface ? surfaceTearBounds.bottom : freeformTearBounds.maxY;
+      this.hit.setAttribute('y', top);
+      this.hit.setAttribute('height', bottom - top);
+      if (this.surface) {
+        // Capture from the entire stage, not just the material. The geometry
+        // engine clips raw pointer segments to the physical foil bounds.
+        const { x, y, width, height } = this.svg.viewBox.baseVal;
+        this.hit.setAttribute('x', x);
+        this.hit.setAttribute('y', y);
+        this.hit.setAttribute('width', width);
+        this.hit.setAttribute('height', height);
+      }
+      const instructions = this.root.querySelector('h1 + p');
+      if (
+        instructions &&
+        !instructions.children.length &&
+        /^\s*Swipe across the (glowing )?seam/.test(instructions.textContent)
+      ) {
+        this.originalInstructions = [instructions, instructions.textContent];
+        instructions.textContent = this.surface
+          ? 'Start on or near the wrapper, then swipe across the foil. Connect cuts to separate a piece, or use the open button.'
+          : 'Draw a curved tear across the middle of the foil.';
+      }
       guide?.setAttribute('visibility', 'hidden');
     }
     this.jag = Array.from(
@@ -1840,6 +2263,8 @@ class PackAnimator extends EventTarget {
     );
   }
   get progress() {
+    if (this.surface)
+      return ['opening', 'revealed'].includes(this.state) ? 1 : this.surface.progress;
     return this.torn.filter(Boolean).length / this.N;
   }
   get reduced() {
@@ -1902,8 +2327,9 @@ class PackAnimator extends EventTarget {
     this.hit.setPointerCapture(e.pointerId);
     this.root.classList.add('dragging');
     this.shine(p);
-    this.status.textContent =
-      this.options.tearMode === 'freeform'
+    this.status.textContent = this.surface
+      ? 'Swipe into or across the foil'
+      : this.options.tearMode === 'profile'
         ? 'Draw a tear across the foil'
         : 'Slide across the foil seam';
     this.emit('tearstart');
@@ -1915,7 +2341,11 @@ class PackAnimator extends EventTarget {
     this.shine(p);
     const dt = Math.max(0.008, (e.timeStamp - this.lastTime) / 1000);
     this.lastTime = e.timeStamp;
-    if (this.options.tearMode === 'freeform') {
+    if (this.surface) {
+      this.moveSurface(p, dt);
+      return;
+    }
+    if (this.options.tearMode === 'profile') {
       this.moveFreeform(p, dt);
       return;
     }
@@ -1947,6 +2377,18 @@ class PackAnimator extends EventTarget {
       this.emit('tearprogress', { newSegments: newlyTorn, speed: Math.abs(b - a) / dt });
       if (this.progress >= this.options.tearThreshold) this.reveal();
     } else if (Math.abs(b - a) > 0.05) this.last = p;
+  }
+  moveSurface(p, dt) {
+    const from = this.last;
+    this.last = p;
+    const { newSegments, distance } = this.surface.trace(from, p);
+    if (!distance) return;
+    const speed = distance / dt;
+    this.tearAudio.update({ newSegments, speed, totalSegments: this.N });
+    if (newSegments) this.render();
+    this.status.textContent = 'Connect cuts to separate a piece';
+    this.emit('tearprogress', { newSegments, speed });
+    if (this.state === 'tearing' && this.surface.separated) this.reveal();
   }
   moveFreeform(p, dt) {
     const from = this.last;
@@ -1985,33 +2427,60 @@ class PackAnimator extends EventTarget {
       this.torn.fill(false);
       this.effort.fill(0);
       this.freeformPath.fill(null);
+      this.surface?.reset();
     }
-    this.state = this.progress || this.effort.some((v) => v > 0) ? 'partial' : 'sealed';
+    this.state =
+      this.progress || this.surface?.hasEffort || this.effort.some((v) => v > 0)
+        ? 'partial'
+        : 'sealed';
     this.render();
-    this.status.textContent =
-      this.state === 'partial' ? 'Continue from any intact section' : 'Ready to tear';
+    this.status.textContent = this.surface
+      ? this.state === 'partial'
+        ? 'Continue or connect existing cuts'
+        : 'Ready to tear anywhere'
+      : this.state === 'partial'
+        ? 'Continue from any intact section'
+        : 'Ready to tear';
     this.emit('tearend');
   }
   shine(p) {
+    if (
+      this.surface &&
+      (p.x < surfaceTearBounds.left ||
+        p.x > surfaceTearBounds.right ||
+        p.y < surfaceTearBounds.top ||
+        p.y > surfaceTearBounds.bottom)
+    ) {
+      this.renderer.setPointer(null);
+      return;
+    }
     const x = this.clamp(p.x, this.L, this.R),
-      y =
-        this.options.tearMode === 'freeform'
+      y = this.surface
+        ? this.clamp(p.y, surfaceTearBounds.top, surfaceTearBounds.bottom)
+        : this.options.tearMode === 'profile'
           ? this.clamp(p.y, freeformTearBounds.minY, freeformTearBounds.maxY)
           : this.clamp(p.y, this.Y - 65, this.Y + 65);
     this.renderer.setPointer({ x, y, glow: !!this.options.effects.glow });
   }
   render() {
-    const geometry = computeFoilGeometry({
-      torn: this.torn,
-      jag: this.jag,
-      left: this.L,
-      right: this.R,
-      seam: this.Y,
-      seamPath: this.options.tearMode === 'freeform' ? this.freeformPath : undefined,
-      flexibility: this.material.flexibility,
-      roughness: this.material.roughness,
-    });
-    this.renderer.render(geometry);
+    if (this.surface) {
+      this.renderer.renderSurface(
+        { ...this.surface.snapshot(), progress: this.progress },
+        ['opening', 'revealed'].includes(this.state)
+      );
+    } else {
+      const geometry = computeFoilGeometry({
+        torn: this.torn,
+        jag: this.jag,
+        left: this.L,
+        right: this.R,
+        seam: this.Y,
+        seamPath: this.options.tearMode === 'profile' ? this.freeformPath : undefined,
+        flexibility: this.material.flexibility,
+        roughness: this.material.roughness,
+      });
+      this.renderer.render(geometry);
+    }
     this.bar.style.width = `${Math.round(this.progress * 100)}%`;
     this.$('meter').setAttribute('aria-valuenow', Math.round(this.progress * 100));
   }
@@ -2079,6 +2548,15 @@ class PackAnimator extends EventTarget {
       angle: 0,
       spin: (Math.random() - 0.5) * 600,
     }));
+    const edges = this.surface?.snapshot().edges ?? [];
+    if (edges.length) {
+      for (const particle of this.particles) {
+        const [a, b] = edges[Math.floor(Math.random() * edges.length)];
+        const t = Math.random();
+        particle.x = a[0] + t * (b[0] - a[0]);
+        particle.y = a[1] + t * (b[1] - a[1]);
+      }
+    }
     const start = this.scheduler.now();
     let last = start;
     const tick = (now) => {
@@ -2139,12 +2617,13 @@ class PackAnimator extends EventTarget {
     this.torn.fill(false);
     this.effort.fill(0);
     this.freeformPath.fill(null);
+    this.surface?.reset();
     this.root.classList.remove('opening', 'flipped', 'revealed');
     this.renderer.setVisible(true);
     this.untilt();
     this.renderer.setPointer({ x: 190, y: 155, glow: false });
     this.openButton.disabled = this.resetButton.disabled = false;
-    this.status.textContent = 'Ready to tear';
+    this.status.textContent = this.surface ? 'Ready to tear anywhere' : 'Ready to tear';
     this.render();
     this.emit('reset');
   }
@@ -2157,6 +2636,10 @@ class PackAnimator extends EventTarget {
     this.tearAudio.destroy();
     this.state = 'destroyed';
     this.renderer.destroy();
+    if (this.originalInstructions) {
+      const [element, content] = this.originalInstructions;
+      element.textContent = content;
+    }
     for (const [element, name, value] of this.originalTearHost ?? []) {
       if (value === null) element.removeAttribute(name);
       else element.setAttribute(name, value);
@@ -2164,7 +2647,7 @@ class PackAnimator extends EventTarget {
   }
 }
 
-const markup="<main data-component-root>\n  <div class=\"eyebrow\">PACKANIMATOR / ALPHA.3</div>\n  <h1>Collectible pack</h1>\n  <p>\n    Swipe across the seam in either direction. Pause and resume whenever you like.\n  </p>\n  <div class=\"stage\" data-part=\"stage\">\n    <div class=\"card\" data-part=\"card\">\n      <div class=\"tilt\">\n        <div class=\"inner\">\n          <div class=\"face\">\n            <img data-part=\"back-image\" hidden alt=\"\" /><span\n              style=\"font-size: 42px; font-weight: 900\"\n              >RL</span\n            ><small>COLLECTOR SERIES</small>\n          </div>\n          <div class=\"face front\">\n            <img data-part=\"front-image\" hidden alt=\"\" /><small>RL · 001</small\n            ><span class=\"art\" data-part=\"card-symbol\">🐉</span\n            ><strong data-part=\"card-name\">Phoenix Dragon</strong\n            ><small>FICTIONAL COLLECTIBLE</small>\n          </div>\n        </div>\n      </div>\n    </div>\n    <svg class=\"foil\" data-part=\"foil\" viewBox=\"0 0 380 420\" aria-hidden=\"true\">\n      <defs>\n        <linearGradient id=\"foil-metal\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\".8\">\n          <stop stop-color=\"#362254\" />\n          <stop offset=\".23\" stop-color=\"#7252a8\" />\n          <stop offset=\".42\" stop-color=\"#d1b7f2\" />\n          <stop offset=\".50\" stop-color=\"#62418a\" />\n          <stop offset=\".73\" stop-color=\"#a481d2\" />\n          <stop offset=\"1\" stop-color=\"#31204e\" />\n        </linearGradient>\n        <linearGradient id=\"curl-metal\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n          <stop stop-color=\"#3a2858\" />\n          <stop offset=\".45\" stop-color=\"#f2e9ff\" />\n          <stop offset=\"1\" stop-color=\"#85749c\" />\n        </linearGradient>\n        <radialGradient\n          id=\"foil-light\"\n          data-part=\"reflection\"\n          gradientUnits=\"userSpaceOnUse\"\n          cx=\"190\"\n          cy=\"155\"\n          r=\"105\"\n        >\n          <stop stop-color=\"#fff\" stop-opacity=\".55\" />\n          <stop offset=\".4\" stop-color=\"#e5d6ff\" stop-opacity=\".17\" />\n          <stop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\" />\n        </radialGradient>\n        <radialGradient id=\"finger-light\">\n          <stop stop-color=\"#fff\" />\n          <stop offset=\".2\" stop-color=\"#e8d3ff\" stop-opacity=\".85\" />\n          <stop offset=\"1\" stop-color=\"#b59afc\" stop-opacity=\"0\" />\n        </radialGradient>\n        <pattern id=\"foil-crimp\" width=\"5\" height=\"14\" patternUnits=\"userSpaceOnUse\">\n          <path d=\"M1 0V14\" stroke=\"#fff\" opacity=\".35\" />\n        </pattern>\n        <clipPath id=\"clip-upper\"><path data-part=\"top-path\" /></clipPath>\n        <clipPath id=\"clip-lower\"><path data-part=\"bottom-path\" /></clipPath>\n      </defs>\n      <g data-part=\"upper\">\n        <g clip-path=\"url(#clip-upper)\">\n          <rect x=\"88\" y=\"60\" width=\"204\" height=\"290\" fill=\"url(#foil-metal)\" stroke=\"#d1b7f2\" />\n          <rect x=\"88\" y=\"60\" width=\"204\" height=\"16\" fill=\"url(#foil-crimp)\" />\n          <image\n            data-part=\"wrapper-art\"\n            x=\"88\"\n            y=\"60\"\n            width=\"204\"\n            height=\"290\"\n            preserveAspectRatio=\"none\"\n            hidden\n          />\n          <rect x=\"88\" y=\"60\" width=\"204\" height=\"290\" fill=\"url(#foil-light)\" />\n        </g>\n        <path data-part=\"curl\" fill=\"url(#curl-metal)\" stroke=\"#ddcbed\" stroke-width=\".7\" />\n        <path data-part=\"edge\" stroke=\"#f7ecff\" stroke-width=\"1.3\" fill=\"none\" />\n      </g>\n      <g data-part=\"lower\" clip-path=\"url(#clip-lower)\">\n        <rect x=\"88\" y=\"60\" width=\"204\" height=\"290\" fill=\"url(#foil-metal)\" stroke=\"#d1b7f2\" />\n        <rect x=\"88\" y=\"334\" width=\"204\" height=\"16\" fill=\"url(#foil-crimp)\" />\n        <image\n          data-part=\"wrapper-art\"\n          x=\"88\"\n          y=\"60\"\n          width=\"204\"\n          height=\"290\"\n          preserveAspectRatio=\"none\"\n          hidden\n        />\n        <rect x=\"88\" y=\"60\" width=\"204\" height=\"290\" fill=\"url(#foil-light)\" />\n        <g data-part=\"wrapper-brand\" fill=\"white\" text-anchor=\"middle\">\n          <path d=\"M190 153l24 24-24 24-24-24z\" stroke=\"#f2e7ff\" fill=\"none\" stroke-width=\"2\" />\n          <path d=\"M190 163l14 14-14 14-14-14z\" fill=\"#eee2ff\" />\n          <text x=\"190\" y=\"233\" font-size=\"29\" font-weight=\"900\" letter-spacing=\"3\">RIPLAB</text>\n          <text x=\"190\" y=\"253\" font-size=\"9\" letter-spacing=\"2\">COLLECTOR SERIES</text>\n          <text x=\"190\" y=\"312\" font-size=\"9\" letter-spacing=\"1\">ONE COLLECTIBLE CARD</text>\n        </g>\n      </g>\n      <path\n        data-part=\"guide\"\n        d=\"M88 126H292\"\n        stroke=\"#e8ddff\"\n        stroke-dasharray=\"4 5\"\n        opacity=\".65\"\n      />\n      <circle data-part=\"glow\" r=\"35\" fill=\"url(#finger-light)\" opacity=\"0\" />\n      <rect\n        class=\"hit\"\n        data-part=\"hit\"\n        x=\"48\"\n        y=\"60\"\n        width=\"284\"\n        height=\"155\"\n        fill=\"transparent\"\n      /></svg\n    ><svg class=\"debris\" viewBox=\"0 0 380 420\" aria-hidden=\"true\"><g data-part=\"debris\" /></svg>\n  </div>\n  <div class=\"status\" data-part=\"status\" role=\"status\">Ready to tear</div>\n  <div\n    class=\"meter\"\n    data-part=\"meter\"\n    role=\"progressbar\"\n    aria-label=\"Tear progress\"\n    aria-valuemin=\"0\"\n    aria-valuemax=\"100\"\n    aria-valuenow=\"0\"\n  >\n    <div data-part=\"bar\"></div>\n  </div>\n  <button data-part=\"open\">Open without dragging</button\n  ><button class=\"secondary\" data-part=\"reset\">Reset</button>\n  <div class=\"gallery\" data-part=\"gallery\" hidden>\n    <button class=\"secondary\" data-part=\"prev\">Previous</button\n    ><span class=\"card-counter\" data-part=\"counter\" aria-live=\"polite\"></span\n    ><button data-part=\"next\">Next card</button>\n  </div>\n  <div class=\"pa-presentation\" data-part=\"presentation\" aria-label=\"Card collection\" hidden></div>\n  <label class=\"settings\"\n    ><input type=\"checkbox\" data-part=\"sound\" /> Enable reactive tear sound</label\n  >\n  <div class=\"foot\">ORIGINAL VECTOR ART · NO PURCHASES · NO RUNTIME DEPENDENCIES</div>\n</main>\n";
+const markup="<main data-component-root>\n  <div class=\"eyebrow\">PACKANIMATOR / ALPHA.3.1</div>\n  <h1>Collectible pack</h1>\n  <p>\n    Swipe across the seam in either direction. Pause and resume whenever you like.\n  </p>\n  <div class=\"stage\" data-part=\"stage\">\n    <div class=\"card\" data-part=\"card\">\n      <div class=\"tilt\">\n        <div class=\"inner\">\n          <div class=\"face\">\n            <img data-part=\"back-image\" hidden alt=\"\" /><span\n              style=\"font-size: 42px; font-weight: 900\"\n              >RL</span\n            ><small>COLLECTOR SERIES</small>\n          </div>\n          <div class=\"face front\">\n            <img data-part=\"front-image\" hidden alt=\"\" /><small>RL · 001</small\n            ><span class=\"art\" data-part=\"card-symbol\">🐉</span\n            ><strong data-part=\"card-name\">Phoenix Dragon</strong\n            ><small>FICTIONAL COLLECTIBLE</small>\n          </div>\n        </div>\n      </div>\n    </div>\n    <svg class=\"foil\" data-part=\"foil\" viewBox=\"0 0 380 420\" aria-hidden=\"true\">\n      <defs>\n        <linearGradient id=\"foil-metal\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\".8\">\n          <stop stop-color=\"#362254\" />\n          <stop offset=\".23\" stop-color=\"#7252a8\" />\n          <stop offset=\".42\" stop-color=\"#d1b7f2\" />\n          <stop offset=\".50\" stop-color=\"#62418a\" />\n          <stop offset=\".73\" stop-color=\"#a481d2\" />\n          <stop offset=\"1\" stop-color=\"#31204e\" />\n        </linearGradient>\n        <linearGradient id=\"curl-metal\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n          <stop stop-color=\"#3a2858\" />\n          <stop offset=\".45\" stop-color=\"#f2e9ff\" />\n          <stop offset=\"1\" stop-color=\"#85749c\" />\n        </linearGradient>\n        <radialGradient\n          id=\"foil-light\"\n          data-part=\"reflection\"\n          gradientUnits=\"userSpaceOnUse\"\n          cx=\"190\"\n          cy=\"155\"\n          r=\"105\"\n        >\n          <stop stop-color=\"#fff\" stop-opacity=\".55\" />\n          <stop offset=\".4\" stop-color=\"#e5d6ff\" stop-opacity=\".17\" />\n          <stop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\" />\n        </radialGradient>\n        <radialGradient id=\"finger-light\">\n          <stop stop-color=\"#fff\" />\n          <stop offset=\".2\" stop-color=\"#e8d3ff\" stop-opacity=\".85\" />\n          <stop offset=\"1\" stop-color=\"#b59afc\" stop-opacity=\"0\" />\n        </radialGradient>\n        <pattern id=\"foil-crimp\" width=\"5\" height=\"14\" patternUnits=\"userSpaceOnUse\">\n          <path d=\"M1 0V14\" stroke=\"#fff\" opacity=\".35\" />\n        </pattern>\n        <clipPath id=\"clip-upper\"><path data-part=\"top-path\" /></clipPath>\n        <clipPath id=\"clip-lower\"><path data-part=\"bottom-path\" /></clipPath>\n      </defs>\n      <g data-part=\"upper\">\n        <g clip-path=\"url(#clip-upper)\">\n          <rect x=\"88\" y=\"60\" width=\"204\" height=\"290\" fill=\"url(#foil-metal)\" stroke=\"#d1b7f2\" />\n          <rect x=\"88\" y=\"60\" width=\"204\" height=\"16\" fill=\"url(#foil-crimp)\" />\n          <image\n            data-part=\"wrapper-art\"\n            x=\"88\"\n            y=\"60\"\n            width=\"204\"\n            height=\"290\"\n            preserveAspectRatio=\"none\"\n            hidden\n          />\n          <rect x=\"88\" y=\"60\" width=\"204\" height=\"290\" fill=\"url(#foil-light)\" />\n        </g>\n        <path data-part=\"curl\" fill=\"url(#curl-metal)\" stroke=\"#ddcbed\" stroke-width=\".7\" />\n        <path data-part=\"edge\" stroke=\"#f7ecff\" stroke-width=\"1.3\" fill=\"none\" />\n      </g>\n      <g data-part=\"lower\" clip-path=\"url(#clip-lower)\">\n        <rect x=\"88\" y=\"60\" width=\"204\" height=\"290\" fill=\"url(#foil-metal)\" stroke=\"#d1b7f2\" />\n        <rect x=\"88\" y=\"334\" width=\"204\" height=\"16\" fill=\"url(#foil-crimp)\" />\n        <image\n          data-part=\"wrapper-art\"\n          x=\"88\"\n          y=\"60\"\n          width=\"204\"\n          height=\"290\"\n          preserveAspectRatio=\"none\"\n          hidden\n        />\n        <rect x=\"88\" y=\"60\" width=\"204\" height=\"290\" fill=\"url(#foil-light)\" />\n        <g data-part=\"wrapper-brand\" fill=\"white\" text-anchor=\"middle\">\n          <path d=\"M190 153l24 24-24 24-24-24z\" stroke=\"#f2e7ff\" fill=\"none\" stroke-width=\"2\" />\n          <path d=\"M190 163l14 14-14 14-14-14z\" fill=\"#eee2ff\" />\n          <text x=\"190\" y=\"233\" font-size=\"29\" font-weight=\"900\" letter-spacing=\"3\">RIPLAB</text>\n          <text x=\"190\" y=\"253\" font-size=\"9\" letter-spacing=\"2\">COLLECTOR SERIES</text>\n          <text x=\"190\" y=\"312\" font-size=\"9\" letter-spacing=\"1\">ONE COLLECTIBLE CARD</text>\n        </g>\n      </g>\n      <path\n        data-part=\"guide\"\n        d=\"M88 126H292\"\n        stroke=\"#e8ddff\"\n        stroke-dasharray=\"4 5\"\n        opacity=\".65\"\n      />\n      <circle data-part=\"glow\" r=\"35\" fill=\"url(#finger-light)\" opacity=\"0\" />\n      <rect\n        class=\"hit\"\n        data-part=\"hit\"\n        x=\"48\"\n        y=\"60\"\n        width=\"284\"\n        height=\"155\"\n        fill=\"transparent\"\n      /></svg\n    ><svg class=\"debris\" viewBox=\"0 0 380 420\" aria-hidden=\"true\"><g data-part=\"debris\" /></svg>\n  </div>\n  <div class=\"status\" data-part=\"status\" role=\"status\">Ready to tear</div>\n  <div\n    class=\"meter\"\n    data-part=\"meter\"\n    role=\"progressbar\"\n    aria-label=\"Tear progress\"\n    aria-valuemin=\"0\"\n    aria-valuemax=\"100\"\n    aria-valuenow=\"0\"\n  >\n    <div data-part=\"bar\"></div>\n  </div>\n  <button data-part=\"open\">Open without dragging</button\n  ><button class=\"secondary\" data-part=\"reset\">Reset</button>\n  <div class=\"gallery\" data-part=\"gallery\" hidden>\n    <button class=\"secondary\" data-part=\"prev\">Previous</button\n    ><span class=\"card-counter\" data-part=\"counter\" aria-live=\"polite\"></span\n    ><button data-part=\"next\">Next card</button>\n  </div>\n  <div class=\"pa-presentation\" data-part=\"presentation\" aria-label=\"Card collection\" hidden></div>\n  <label class=\"settings\"\n    ><input type=\"checkbox\" data-part=\"sound\" /> Enable reactive tear sound</label\n  >\n  <div class=\"foot\">ORIGINAL VECTOR ART · NO PURCHASES · NO RUNTIME DEPENDENCIES</div>\n</main>\n";
 const componentCSS="* {\n  box-sizing: border-box;\n}\n:host{\n  margin: 0;\n  background: #0e101c;\n  color: #eee;\n  font:\n    15px system-ui,\n    sans-serif;\n  overscroll-behavior-x: none;\n}\nmain {\n  max-width: 550px;\n  margin: auto;\n  padding: 22px 16px;\n  text-align: center;\n}\n.eyebrow {\n  color: #b4a2df;\n  letter-spacing: 3px;\n  font-size: 10px;\n  font-weight: 700;\n}\nh1 {\n  font-size: 26px;\n  line-height: 1.1;\n  margin: 10px 0;\n}\np {\n  color: #c0b9d2;\n  font-size: 13px;\n  line-height: 1.5;\n  margin: 10px 0;\n}\n.stage {\n  width: min(100%, 380px);\n  aspect-ratio: 380/420;\n  margin: auto;\n  position: relative;\n  isolation: isolate;\n  background: radial-gradient(ellipse, #2f2349 0%, #141525 61%, transparent 78%);\n  touch-action: none;\n  overscroll-behavior: contain;\n  user-select: none;\n  -webkit-user-select: none;\n  -webkit-touch-callout: none;\n}\n.stage svg {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  overflow: hidden;\n  touch-action: none;\n}\n.foil {\n  z-index: 2;\n  pointer-events: none;\n}\n.hit {\n  pointer-events: all;\n  cursor: grab;\n  touch-action: none;\n}\n.dragging .hit {\n  cursor: grabbing;\n}\n.debris {\n  z-index: 3;\n  pointer-events: none;\n}\n.card {\n  position: absolute;\n  left: 26%;\n  top: 19%;\n  width: 48%;\n  height: 62%;\n  perspective: 800px;\n  pointer-events: none;\n  touch-action: none;\n  --rx: 0deg;\n  --ry: 0deg;\n  --hx: 50%;\n  --hy: 50%;\n}\n.tilt {\n  position: absolute;\n  inset: 0;\n  transform: rotateX(var(--rx)) rotateY(var(--ry));\n  transform-style: preserve-3d;\n  transition: none;\n}\n.inner {\n  position: absolute;\n  inset: 0;\n  transform-style: preserve-3d;\n  transition: transform 0.75s cubic-bezier(0.25, 0.8, 0.25, 1);\n}\n.face {\n  position: absolute;\n  inset: 0;\n  border: 3px solid #aaa1e3;\n  border-radius: 12px;\n  backface-visibility: hidden;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n  overflow: hidden;\n  background: repeating-linear-gradient(45deg, #24214e 0 12px, #333068 12px 24px);\n  box-shadow: 0 10px 24px #0007;\n}\n.front {\n  transform: rotateY(180deg);\n  border-color: #e0c183;\n  background: radial-gradient(ellipse at 50% 40%, #754cb1, #1c1838 75%);\n}\n.front:after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  background:\n    radial-gradient(circle at var(--hx) var(--hy), #fff8, transparent 44%),\n    conic-gradient(\n      from 35deg at var(--hx) var(--hy),\n      #d6a1fb33,\n      #80d3e94a,\n      #ffdc8133,\n      #e8a5e844,\n      #d6a1fb33\n    );\n  mix-blend-mode: screen;\n  opacity: 0.8;\n}\n.art {\n  font-size: clamp(40px, 13vw, 75px);\n  line-height: 1.05;\n}\n.front small {\n  font-size: 9px;\n  letter-spacing: 1.2px;\n  color: #e9d7a4;\n}\n.front strong {\n  font-size: clamp(12px, 3.4vw, 16px);\n}\n.flipped .inner {\n  transform: rotateY(180deg);\n}\n.revealed .card {\n  pointer-events: auto;\n  cursor: grab;\n}\n.opening [data-part='upper'] {\n  animation: fly 0.68s ease-in forwards;\n  transform-origin: 190px 95px;\n}\n.opening [data-part='lower'] {\n  animation: drop 0.68s ease-in forwards;\n  transform-origin: 190px 245px;\n}\n.opening [data-part='guide'],\n.opening [data-part='hit'],\n.opening [data-part='glow'] {\n  visibility: hidden;\n}\n.opening [data-part='hit'] {\n  pointer-events: none;\n}\n@keyframes fly {\n  0% {\n    transform: rotate(0);\n  }\n  40% {\n    transform: translate(20px, -30px) rotate(15deg) scaleY(0.8);\n  }\n  100% {\n    transform: translate(125px, -150px) rotate(70deg) scaleY(0.55);\n    opacity: 0;\n  }\n}\n@keyframes drop {\n  to {\n    transform: translate(-35px, 150px) rotate(-15deg);\n    opacity: 0;\n  }\n}\n.meter {\n  height: 6px;\n  width: min(240px, 85%);\n  background: #292a3d;\n  border-radius: 9px;\n  overflow: hidden;\n  margin: 12px auto 20px;\n}\n.meter div {\n  height: 100%;\n  background: #b5a1df;\n  width: 0;\n  transition: width 0.12s;\n}\n.status {\n  min-height: 24px;\n  font-size: 13px;\n  color: #d1c4ed;\n}\nbutton {\n  font: inherit;\n  font-size: 13px;\n  font-weight: 700;\n  border: 1px solid transparent;\n  border-radius: 8px;\n  padding: 12px 17px;\n  background: #b9a6e8;\n  color: #1b152b;\n  cursor: pointer;\n  margin: 4px;\n  min-height: 44px;\n}\nbutton.secondary {\n  background: #24263a;\n  border-color: #414258;\n  color: #e4e1ee;\n}\nbutton:disabled {\n  opacity: 0.4;\n  cursor: default;\n}\nbutton:focus-visible {\n  outline: 2px solid white;\n  outline-offset: 3px;\n}\n.foot {\n  margin-top: 18px;\n  font-size: 10px;\n  color: #9b96af;\n  letter-spacing: 1px;\n}\n@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after {\n    animation-duration: 1ms !important;\n    transition-duration: 1ms !important;\n  }\n}\n\n/* Artwork, gallery and accessible control additions. */\n.stage {\n  touch-action: none;\n}\n.card {\n  left: 50%;\n  top: 48%;\n  width: var(--card-w, 48%);\n  height: var(--card-h, 62%);\n  transform: translate(-50%, calc(-50% + var(--float, 0px)));\n}\n.face img {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: fill;\n  pointer-events: none;\n}\n.face img[hidden] {\n  display: none;\n}\n.no-holo .front:after {\n  display: none;\n}\n.gallery {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.gallery[hidden] {\n  display: none;\n}\n.gallery button {\n  min-width: 95px;\n}\n.card-counter {\n  font-variant-numeric: tabular-nums;\n  color: #d1c4ed;\n  font-size: 13px;\n}\n.settings {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  gap: 8px;\n  margin: 12px auto;\n  font-size: 13px;\n  color: #d1c4ed;\n}\n.settings input {\n  width: 20px;\n  height: 20px;\n  accent-color: #b9a6e8;\n}\n.pa-reduced *,\n.pa-reduced *:before,\n.pa-reduced *:after {\n  animation-duration: 1ms !important;\n  transition-duration: 1ms !important;\n}\n.artwork-label {\n  color: #c0b9d2;\n  font-size: 12px;\n}\n.stage [data-part='wrapper-art'] {\n  pointer-events: none;\n}\n.stage [data-part='wrapper-art'][hidden] {\n  display: none;\n}\n.stage .custom-art [data-part='wrapper-brand'] {\n  display: none;\n}\n.stage .custom-art [data-part='wrapper-art'] {\n  display: block;\n}\n.stage .hit {\n  touch-action: none;\n}\n.stage .card {\n  touch-action: none;\n}\n@media (max-width: 350px) {\n  main {\n    padding: 16px 8px;\n  }\n  button {\n    padding: 10px 12px;\n  }\n}\n\n/* Composable revealed-card channels; wrapper glow is separate. */\n.card {\n  transform: translate(calc(-50% + var(--pa-x, 0px)), calc(-50% + var(--float, 0px)));\n}\n.front:after {\n  opacity: var(--pa-shine, 0);\n}\n\n/* Secondary card presentations retain a single full-size inspection card. */\n.pa-presentation {\n  position: relative;\n  margin: 14px auto;\n  width: min(100%, 310px);\n  min-height: 145px;\n  isolation: isolate;\n}\n.pa-presentation[hidden] {\n  display: none;\n}\n.pa-presentation .pa-layout-card {\n  position: absolute;\n  top: 6px;\n  left: 50%;\n  width: 76px;\n  height: 108px;\n  padding: 0;\n  margin: 0;\n  transform: translateX(-50%) translate(var(--layout-x), var(--layout-y))\n    rotate(var(--layout-angle));\n  border: 1px solid #b6a6df;\n  background: #292343;\n  color: #eee;\n  border-radius: 6px;\n  box-shadow: 0 5px 12px #0008;\n  overflow: hidden;\n}\n.pa-layout-card img {\n  width: 100%;\n  height: 100%;\n  object-fit: contain;\n  display: block;\n}\n.pa-layout-card[aria-pressed='true'] {\n  outline: 2px solid #e7c878;\n  outline-offset: 2px;\n}\n.pa-layout-card:focus-visible {\n  z-index: 100 !important;\n  outline: 3px solid white;\n}\n.pa-layout-label {\n  position: absolute;\n  bottom: 0;\n  left: 0;\n  right: 0;\n  font-size: 8px;\n  background: #151020da;\n  padding: 3px;\n  line-height: 1.2;\n}\n.pa-presentation[data-layout='grid'] {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: center;\n  gap: 8px;\n  min-height: 0;\n}\n.pa-presentation[data-layout='grid'][hidden] {\n  display: none;\n}\n.pa-presentation[data-layout='grid'] .pa-layout-card {\n  position: relative;\n  top: auto;\n  left: auto;\n  transform: none;\n}\n.pa-presentation[data-layout='stack'] .pa-layout-card {\n  width: 70px;\n  height: 102px;\n}\n@media (max-width: 340px) {\n  .pa-presentation:not([data-layout='grid']) {\n    transform: scale(0.82);\n    transform-origin: top center;\n    margin-bottom: -18px;\n  }\n}\n\n:host{display:block;border-radius:16px;overflow:hidden;color:#eee}";
 
 const packEventNames = [
