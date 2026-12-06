@@ -1,6 +1,10 @@
-# PackAnimator 0.1.0-alpha.5
+# PackAnimator 0.1.0-alpha.6
 
 Experimental framework-independent browser animation library. Predetermined fictional collectibles only; no payments, random selection or runtime dependencies. RipLab is the planned PHP reference application. MIT licensed (Copyright (c) 2026 Sherif Ramadan). This is a private release candidate pending final publication checks.
+
+## Optional renderer and framework adapters (alpha.6)
+
+Use the [Canvas comparison laboratory](demo/canvas-lab.html) over HTTP and see [adapter integration](ADAPTERS.md) for native, React and Vue examples. SVG remains the default; Canvas supports full-surface freeform with SVG fallback for seam/profile.
 
 ## PackAnimator Studio (alpha.5)
 

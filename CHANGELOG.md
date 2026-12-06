@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-alpha.6 (release candidate)
+- Add optional Canvas 2D freeform renderer with existing geometry, lighting and fragment animation.
+- Add native mount lifecycle and injected React/Vue adapter factories.
+- Keep default SVG rendering, core exports and standalone browser bundle unchanged.
+- Add renderer comparison and integration documentation.
+
 ## 0.1.0-alpha.5 (release candidate)
 - Add standalone PackAnimator Studio with live material, gesture, effect, audio and artwork configuration.
 - Add editable card collections, multiple preview instances, opt-in diagnostics and independent timeline experimentation.

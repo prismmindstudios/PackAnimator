@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 const markup = (await read('../demo/markup.html'))
   .replace('id="demo"', 'data-component-root')
-  .replace('RIPLAB / PROTOTYPE 005', 'PACKANIMATOR / ALPHA.5')
+  .replace('RIPLAB / PROTOTYPE 005', 'PACKANIMATOR / ALPHA.6')
   .replace('The Atlas Collection', 'Collectible pack')
   .replace(
     /Swipe\s+across\s+the\s+glowing\s+seam\s+in\s+either\s+direction\.\s+Pause\s+and\s+resume\s+whenever\s+you\s+like\.\s+Three\s+fictional\s+cards\s+await\./,

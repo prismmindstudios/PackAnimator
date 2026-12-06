@@ -83,3 +83,7 @@ Custom adapters are trusted application code; errors are not swallowed. A factor
 must clean up if it throws while creating an instance. Do not share one renderer
 instance across packs. Reset restores foil visibility and clears particle visuals;
 destroy is terminal. Switching a renderer requires remounting the pack.
+
+## Optional Canvas renderer (alpha.6)
+
+The explicit `packanimator/canvas` subpath exports `CanvasFoilRenderer`. It consumes the same freeform surface snapshots and uses Canvas 2D for the material, with an SVG gesture/debris host. Seam and profile continue through the SVG renderer. See [ADAPTERS.md](ADAPTERS.md) and the [comparison lab](demo/canvas-lab.html). The default bundle remains unchanged; Canvas is imported separately from the modular package (not combined with the standalone bundle).

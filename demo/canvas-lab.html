@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PackAnimator · Canvas comparison</title>
+    <style>
+      body {
+        margin: 0;
+        color: #eee;
+        background: #11131e;
+        font:
+          16px system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1100px;
+        margin: auto;
+        padding: 20px;
+      }
+      a {
+        color: #c5b3ff;
+      }
+      .packs {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      }
+      rip-pack {
+        border: 1px solid #45405c;
+      }
+      button,
+      select {
+        font: inherit;
+        margin: 5px;
+        padding: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="../index.html">Documentation</a>
+      <h1>Renderer comparison</h1>
+      <p>
+        Use the same geometry and artwork with the default SVG and optional Canvas renderer. Start
+        swipes around either wrapper. Seam and profile modes use SVG in both previews.
+      </p>
+      <label
+        >Mode
+        <select id="mode">
+          <option value="freeform">Full surface</option>
+          <option value="profile">Bounded profile</option>
+          <option value="seam">Classic seam</option>
+        </select></label
+      >
+      <label
+        >Material
+        <select id="material">
+          <option>foil</option>
+          <option>paper</option>
+          <option>plastic</option>
+          <option>cardboard</option>
+        </select></label
+      >
+      <button id="reset">Reset both</button>
+      <p id="backend" role="status"></p>
+      <div class="packs">
+        <div id="svg"></div>
+        <div id="canvas"></div>
+      </div>
+      <script type="module" src="canvas-lab.js"></script>
+    </main>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 {
   "name": "packanimator",
-  "version": "0.1.0-alpha.5",
+  "version": "0.1.0-alpha.6",
   "private": true,
   "type": "module",
   "exports": {
@@ -72,6 +72,14 @@
     "./appearance": {
       "types": "./src/surface-appearance.d.ts",
       "import": "./src/surface-appearance.js"
+    },
+    "./canvas": {
+      "types": "./src/canvas-renderer.d.ts",
+      "import": "./src/canvas-renderer.js"
+    },
+    "./adapters": {
+      "types": "./src/adapters.d.ts",
+      "import": "./src/adapters.js"
     }
   },
   "scripts": {
@@ -114,7 +122,8 @@
     "RENDERERS.md",
     "FREEFORM.md",
     "APPEARANCE.md",
-    "STUDIO.md"
+    "STUDIO.md",
+    "ADAPTERS.md"
   ],
   "sideEffects": [
     "./src/browser.js",

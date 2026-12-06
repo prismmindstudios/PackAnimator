@@ -1,4 +1,8 @@
-# PackAnimator architecture — alpha.5
+# PackAnimator architecture — alpha.6
+
+## Optional adapters
+
+`src/canvas-renderer.js` implements the existing renderer contract, draws full-surface foil on Canvas 2D, and delegates legacy seam/profile and host behavior to SVG. `src/adapters.js` owns custom-element mounting and teardown and accepts framework APIs by injection. Both are explicit package subpaths, import-safe without DOM globals, and excluded from the default browser bundle.
 
 ## Studio
 
