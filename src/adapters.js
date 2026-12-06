@@ -19,13 +19,13 @@ export function mountPack(
     throw new Error('Register rip-pack before mounting (import packanimator/browser)');
   const element = doc.createElement('rip-pack');
   let callback = onEvent;
-  let currentConfig = config;
-  let currentHeading = heading;
+  let currentConfig = config ?? defaultPackConfig;
+  let currentHeading = heading || 'Collectible pack';
   let disposed = false;
   const listener = (event) => callback?.(event);
   for (const type of packEvents) element.addEventListener(type, listener);
-  element.setAttribute('heading', heading);
-  element.config = config;
+  element.setAttribute('heading', currentHeading);
+  element.config = currentConfig;
   host.append(element);
   return {
     element,
@@ -36,9 +36,12 @@ export function mountPack(
         currentConfig = next.config ?? defaultPackConfig;
         element.config = currentConfig;
       }
-      if (Object.hasOwn(next, 'heading') && next.heading !== currentHeading) {
-        currentHeading = next.heading;
-        element.setAttribute('heading', currentHeading);
+      if (Object.hasOwn(next, 'heading')) {
+        const heading = next.heading || 'Collectible pack';
+        if (heading !== currentHeading) {
+          currentHeading = heading;
+          element.setAttribute('heading', currentHeading);
+        }
       }
     },
     destroy() {

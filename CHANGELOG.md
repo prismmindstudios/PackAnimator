@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.1 (release candidate)
+- Freeze the alpha feature set and retain the existing public entry points and default SVG backend.
+- Preserve controller state when a heading or callback changes; normalize optional adapter values.
+- Validate the installed npm tarball, public ESM imports and consumer TypeScript declarations.
+- Add real React 18/19 and Vue 3 lifecycle and SSR integration gates using isolated consumer projects.
+- Update release criteria and documentation; keep publication disabled pending approval.
+
 ## 0.1.0-alpha.6 (release candidate)
 - Add optional Canvas 2D freeform renderer with existing geometry, lighting and fragment animation.
 - Add native mount lifecycle and injected React/Vue adapter factories.
