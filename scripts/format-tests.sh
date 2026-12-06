@@ -21,5 +21,5 @@ if [[ ! -x node_modules/.bin/prettier ]]; then
   exit 1
 fi
 
-python3 -m black --line-length 100 --target-version py312 "${black_mode[@]}" tests
+python3 -m black --line-length 100 --target-version py312 "${black_mode[@]}" tests benchmarks
 ./node_modules/.bin/prettier "$prettier_mode" 'tests/**/*.{js,ts}'

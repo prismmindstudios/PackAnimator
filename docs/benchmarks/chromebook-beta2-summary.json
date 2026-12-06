@@ -1,0 +1,222 @@
+{
+  "source": "Maintainer-pasted benchmark console output, Acer Chromebook Plus 515; 0.1.0-beta.2 candidate; not original JSON or a verified commit snapshot.",
+  "transform_targets": [
+    32,
+    128,
+    512
+  ],
+  "transform_duration_ms": 1500,
+  "transform_wall_ms_by_trial": {
+    "PackAnimator Timeline": [
+      [
+        1518.1,
+        1517.8,
+        1518.6
+      ],
+      [
+        1521.9,
+        1520.2,
+        1518.2
+      ],
+      [
+        1526.3,
+        1521,
+        1519.3
+      ]
+    ],
+    "Native WAAPI": [
+      [
+        1502.5,
+        1518.1,
+        1519.6
+      ],
+      [
+        1522.1,
+        1521.7,
+        1525.3
+      ],
+      [
+        1575,
+        1541,
+        1557.2
+      ]
+    ],
+    "GSAP": [
+      [
+        1501.8,
+        1517.3,
+        1501.2
+      ],
+      [
+        1503.2,
+        1502.2,
+        1518.9
+      ],
+      [
+        1505.4,
+        1505.4,
+        1524.1
+      ]
+    ],
+    "Anime.js": [
+      [
+        1500.4,
+        1501.7,
+        1501.1
+      ],
+      [
+        1505.1,
+        1503.2,
+        1505.5
+      ],
+      [
+        1529.6,
+        1504.6,
+        1522.9
+      ]
+    ],
+    "Motion": [
+      [
+        1522.9,
+        1518.8,
+        1522.6
+      ],
+      [
+        1533.1,
+        1531.1,
+        1529.3
+      ],
+      [
+        1534.9,
+        1529.3,
+        1544.8
+      ]
+    ]
+  },
+  "pack_counts": [
+    1,
+    4,
+    8
+  ],
+  "cut_p95_ms_by_trial": {
+    "SVG": [
+      [
+        3.3,
+        4.3,
+        4
+      ],
+      [
+        6.2,
+        7.8,
+        10.6
+      ],
+      [
+        13.5,
+        12.3,
+        13.1
+      ]
+    ],
+    "Canvas": [
+      [
+        16.3,
+        16.2,
+        20.6
+      ],
+      [
+        39,
+        24.1,
+        64.1
+      ],
+      [
+        91.8,
+        69.9,
+        74.8
+      ]
+    ]
+  },
+  "pack_callback_hz_by_trial": {
+    "SVG": [
+      [
+        60.002172,
+        60.002172,
+        60.002172
+      ],
+      [
+        60.002172,
+        60.002172,
+        59.731344
+      ],
+      [
+        53.894759,
+        55.428495,
+        55.201472
+      ]
+    ],
+    "Canvas": [
+      [
+        60.002172,
+        60.003801,
+        59.200129
+      ],
+      [
+        51.463122,
+        52.237752,
+        47.871764
+      ],
+      [
+        36.143506,
+        35.929865,
+        34.562616
+      ]
+    ]
+  },
+  "long_tasks_by_trial": {
+    "SVG": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "Canvas": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        2,
+        10
+      ],
+      [
+        36,
+        31,
+        40
+      ]
+    ]
+  },
+  "post_gc_used_heap_bytes_after_warmup_100_200_cycles": {
+    "SVG": [
+      1852692,
+      1873176,
+      1869356
+    ],
+    "Canvas": [
+      1864092,
+      1882304,
+      1881980
+    ]
+  },
+  "notes": "Three measured trials per transform/pack workload; 48 mesh segments and Canvas pixelRatio 2 per benchmark protocol; headless default; browser/GPU/version not in pasted output. Lifecycle two 100-cycle batches per renderer."
+}
