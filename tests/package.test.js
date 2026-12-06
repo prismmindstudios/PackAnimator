@@ -37,7 +37,7 @@ test('all non-browser subpaths import and expose their documented API', async ()
 test('release manifest is MIT, private pending publication and has no runtime dependencies', () => {
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.author, 'Sherif Ramadan');
-  assert.equal(pkg.version, '0.1.0-beta.1');
+  assert.equal(pkg.version, '0.1.0-beta.2');
   assert.equal(pkg.private, true);
   assert.deepEqual(pkg.dependencies ?? {}, {});
   assert.match(

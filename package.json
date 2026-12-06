@@ -1,6 +1,6 @@
 {
   "name": "packanimator",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "private": true,
   "type": "module",
   "exports": {
@@ -89,13 +89,15 @@
     "test:frameworks": "node scripts/check-frameworks.js",
     "test:unit": "node --test tests/*.test.js",
     "test:browser": "python3 -m unittest discover -s tests -v",
-    "lint": "eslint src demo scripts tests eslint.config.js",
-    "format": "prettier --write \"src/**/*.{js,css,ts}\" \"demo/**/*.{js,html}\" \"scripts/*.js\" \"tests/*.js\" eslint.config.js package.json",
-    "format:check": "prettier --check \"src/**/*.{js,css,ts}\" \"demo/**/*.{js,html}\" \"scripts/*.js\" \"tests/*.js\" eslint.config.js package.json",
+    "lint": "eslint src demo scripts tests benchmarks eslint.config.js",
+    "format": "prettier --write \"src/**/*.{js,css,ts}\" \"demo/**/*.{js,html}\" \"scripts/*.js\" \"tests/*.js\" \"benchmarks/**/*.{js,html}\" eslint.config.js package.json",
+    "format:check": "prettier --check \"src/**/*.{js,css,ts}\" \"demo/**/*.{js,html}\" \"scripts/*.js\" \"tests/*.js\" \"benchmarks/**/*.{js,html}\" eslint.config.js package.json",
     "check:types": "tsc --noEmit --strict --lib es2022,dom src/*.d.ts tests/types-smoke.ts --module nodenext --moduleResolution nodenext",
     "prepack": "npm run build",
     "format:tests": "bash scripts/format-tests.sh --write",
-    "format:tests:check": "bash scripts/format-tests.sh --check"
+    "format:tests:check": "bash scripts/format-tests.sh --check",
+    "benchmark": "python3 benchmarks/run.py",
+    "benchmark:compare": "node scripts/benchmark-compare.js"
   },
   "engines": {
     "node": ">=18"
@@ -128,7 +130,9 @@
     "ADAPTERS.md",
     "ARCHITECTURE.md",
     "RELEASE-CHECKLIST.md",
-    "PROVENANCE.md"
+    "PROVENANCE.md",
+    "BENCHMARKS.md",
+    "docs/benchmarks"
   ],
   "sideEffects": [
     "./src/browser.js",

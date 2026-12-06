@@ -1,6 +1,18 @@
-# PackAnimator 0.1.0-beta.1
+# PackAnimator 0.1.0-beta.2
 
 Experimental framework-independent browser animation library. Predetermined fictional collectibles only; no payments, random selection or runtime dependencies. RipLab is the planned PHP reference application. MIT licensed (Copyright (c) 2026 Sherif Ramadan). This is a private release candidate pending final publication checks.
+
+## Performance benchmarking (beta.2)
+
+**Competitive animation timing — measured on an Acer Chromebook Plus 515.** PackAnimator Timeline sustained approximately 60 requestAnimationFrame callbacks per second at 512 animated elements, with zero observed long tasks in all nine full transform trials. All five implementations passed the endpoint checks in all 45 full transform trials.
+
+![Median completion overhead above a 1500 ms transform-and-opacity animation at 512 elements: GSAP 5.4 ms, PackAnimator Timeline 21.0 ms, Anime.js 22.9 ms, Motion 34.9 ms, native WAAPI 57.2 ms. All median callback rates approximately 60 Hz.](docs/benchmarks/timeline-performance.svg)
+
+*Beta.2 candidate; medians of three measured trials per workload. Callback frequency is not displayed FPS. Completion overhead includes setup and scheduling. This matched transform workload compares the Timeline subsystem, not complete pack-opening libraries. Results are device- and workload-specific.*
+
+[Full benchmark results and methodology](BENCHMARKS.md) · [PNG chart](docs/benchmarks/timeline-performance.png) · [Transcribed benchmark data](docs/benchmarks/chromebook-beta2-summary.json)
+
+Run `npm run benchmark -- --quick --output /tmp/pack-smoke.json` for a smoke test, or `npm run benchmark:compare -- --output /tmp/pack-comparison.json` on a network-enabled development machine.
 
 ## Beta release hardening
 
@@ -51,7 +63,7 @@ registerRipPack();
 
 For a page without a bundler, serve `dist/packanimator.browser.js` via HTTP and use `<script type="module" src="./dist/packanimator.browser.js"></script>`. This single-file ESM build includes the MIT notice and registers the component. Do not mix it with the modular browser entry in the same document: they contain separate scheduler and component identities. Standalone HTML demos remain available for direct offline use.
 
-Install locally using the generated tarball (`npm install ./packanimator-0.1.0-beta.1.tgz`). The name has not been checked successfully against the registry and no package has been published. `private: true` intentionally blocks accidental publication; remove only after the release checklist is complete. `npm pack` creates a tarball without publishing it. The package tarball contains the library, declarations, browser bundle and legal documents; the separate source ZIP includes all labs, examples and tests.
+Install locally using the generated tarball (`npm install ./packanimator-0.1.0-beta.2.tgz`). The name has not been checked successfully against the registry and no package has been published. `private: true` intentionally blocks accidental publication; remove only after the release checklist is complete. `npm pack` creates a tarball without publishing it. The package tarball contains the library, declarations, browser bundle and legal documents; the separate source ZIP includes all labs, examples and tests.
 
 ### Code quality
 

@@ -1,4 +1,4 @@
-# Release gates — 0.1.0-beta.1
+# Release gates — 0.1.0-beta.2
 
 The alpha feature set is frozen. This is a beta development milestone, not npm publication. Keep `private: true` until the maintainer explicitly approves publication.
 
@@ -26,3 +26,14 @@ The alpha feature set is frozen. This is a beta development milestone, not npm p
 - [ ] Approve the release candidate and public publication separately. Remove `private: true` only when authorized.
 
 A checked box must reflect actual verification; the existence of a test or workflow does not mean it has passed.
+
+## Beta.2 benchmark and audit milestones
+
+- [ ] Run the benchmark smoke workflow (including real GSAP, Anime.js and Motion). Verify all transform endpoints and SVG/Canvas cleanup checks.
+- [ ] Run and retain full repeated benchmark JSON on the maintainer's Chromebook. Measure baseline and candidate under the same device, settings and browser. Review p95 cut update cost and callback cadence; see [BENCHMARKS.md](BENCHMARKS.md).
+- [ ] Implement and run the six direct pack-opening comparisons identified in BENCHMARKS.md, or explicitly document/approve non-equivalent or unavailable cases. Keep subsystem comparisons separate; no unsupported claim of overall speed.
+- [ ] Run `npm run benchmark -- --lifecycle --output /tmp/pack-lifecycle.json` and inspect heap snapshots, detached-node counts and memory after repeated mount/reveal/reset/unmount cycles. Distinguish JS heap from renderer/GPU allocation.
+- [ ] Pass new keyboard/card selection, accessible control, progress, and literal-text security regressions. Manually verify keyboard traversal, focus restoration, zoom, contrast, actual screen-reader output and physical touch devices. These checks are not a WCAG certification.
+- [ ] Run `npm audit --omit=dev` and `npm audit --audit-level=high`, review the dev dependency advisories, exact action versions and release provenance. Document and resolve applicable findings. A zero-dependency runtime does not establish absence of security defects.
+- [ ] Review third-party image URLs and Content Security Policy for host applications. Studio validates JSON and image schemes, but direct application configuration and custom renderers are trusted developer inputs. No arbitrary code execution from imported JSON is supported.
+- [ ] Re-run installed-package and React/Vue integration gates, all three browsers, formatting and lint. Keep `private: true` and no public publishing until explicit authorization.

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PackAnimator benchmark fixture</title>
+    <style>
+      body {
+        margin: 0;
+        background: #161925;
+        color: white;
+        font: 14px system-ui;
+      }
+      #scene {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+      #scene rip-pack {
+        min-width: 0;
+      }
+      #scene.transforms {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        padding: 10px;
+      }
+      .tile {
+        width: 24px;
+        height: 24px;
+        background: #a78bfa;
+        opacity: 1;
+        transform: translateX(0px);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="scene" aria-label="Benchmark fixture"></main>
+    <script type="module" src="fixture.js"></script>
+  </body>
+</html>

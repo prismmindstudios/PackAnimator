@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-beta.2 (benchmark and audit candidate)
+
+- Add controlled SVG/Canvas and equivalent DOM animation benchmark workloads.
+- Add optional isolated GSAP, Anime.js and Motion comparison runner.
+- Record per-trial frame cadence, wall time, long tasks and resource cleanup checks.
+- Define direct pack-library comparison, accessibility and security release gates.
+- Preserve the alpha feature freeze and private package guard.
+
 ## 0.1.0-beta.1 (release candidate)
 - Freeze the alpha feature set and retain the existing public entry points and default SVG backend.
 - Preserve controller state when a heading or callback changes; normalize optional adapter values.

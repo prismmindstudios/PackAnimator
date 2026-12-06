@@ -3,7 +3,14 @@ import globals from 'globals';
 export default [
   { ignores: ['dist/**', 'src/template.js', 'node_modules/**'] },
   {
-    files: ['src/**/*.js', 'demo/**/*.js', 'scripts/**/*.js', 'tests/**/*.js', 'eslint.config.js'],
+    files: [
+      'src/**/*.js',
+      'demo/**/*.js',
+      'scripts/**/*.js',
+      'tests/**/*.js',
+      'benchmarks/**/*.js',
+      'eslint.config.js',
+    ],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
