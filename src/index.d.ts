@@ -60,7 +60,7 @@ export interface TearSoundParameters {
 }
 export function tearSoundParameters(input?: TearInput, options?: AudioOptions): TearSoundParameters;
 export interface PackOptions {
-  tearMode?: 'seam' | 'freeform';
+  tearMode?: 'seam' | 'profile' | 'freeform';
   renderer?: FoilRendererFactory;
   pauseOffscreen?: boolean;
   material?: MaterialPreset | MaterialOptions;
@@ -460,6 +460,7 @@ export interface FoilReveal {
 export interface FoilRenderer {
   configure(config: FoilRendererConfig): void;
   render(geometry: FoilGeometry): void;
+  renderSurface?(geometry: SurfaceGeometry, opening: boolean): void;
   setPointer(pointer: FoilPointer | null): void;
   setVisible(visible: boolean): void;
   renderParticles(particles: FoilParticle[], opacity: number): void;
@@ -493,8 +494,49 @@ export class SVGFoilRenderer implements FoilRenderer {
   constructor(context: FoilRendererContext);
   configure(config: FoilRendererConfig): void;
   render(geometry: FoilGeometry): void;
+  renderSurface(geometry: SurfaceGeometry, opening: boolean): void;
+  beginReveal(options: FoilReveal): void;
   setPointer(pointer: FoilPointer | null): void;
   setVisible(visible: boolean): void;
   renderParticles(particles: FoilParticle[], opacity: number): void;
   destroy(): void;
+}
+
+export interface SurfaceBounds {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+export interface SurfaceRegion {
+  cells: number;
+  centroid: FoilPoint;
+  polygons: FoilPoint[][];
+}
+export interface SurfaceGeometry {
+  bounds: SurfaceBounds;
+  progress: number;
+  detachedFraction: number;
+  separated: boolean;
+  edges: FoilPoint[][];
+  regions: SurfaceRegion[];
+}
+export const surfaceTearBounds: Readonly<SurfaceBounds>;
+export class SurfaceTear {
+  constructor(options?: { segments?: number; resistance?: number });
+  readonly columns: number;
+  readonly rows: number;
+  readonly progress: number;
+  readonly separated: boolean;
+  readonly detachedFraction: number;
+  readonly hasEffort: boolean;
+  trace(
+    from: { x: number; y: number },
+    to: { x: number; y: number }
+  ): {
+    newSegments: number;
+    distance: number;
+  };
+  snapshot(): SurfaceGeometry;
+  reset(): void;
 }

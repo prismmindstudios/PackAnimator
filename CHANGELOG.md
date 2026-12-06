@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-alpha.3.1 (release candidate)
+- Capture full-surface gestures from the surrounding stage, while clipping cuts and lighting to the foil; test outside-in mouse and touch gestures.
+- Replace bounded freeform interaction with full-surface, bidirectional 2D mesh cuts, disconnected region detection and independent SVG piece removal.
+- Preserve alpha.3 bounded behavior as `tearMode: 'profile'`; classic `seam` remains the default.
+- Expose typed surface snapshots and optional `renderSurface()` renderer capability, with default and wireframe support.
+- Add navigation and updated laboratory instructions, location-aware debris, and regression coverage. No new runtime dependencies.
+
 ## 0.1.0-alpha.3 (release candidate)
 - Add opt-in freeform tear paths with bounded horizontal coverage, vertical variation, persistent cuts and renderer-independent geometry.
 - Preserve the default horizontal seam and existing renderer contract.

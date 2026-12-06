@@ -1,6 +1,6 @@
 {
   "name": "packanimator",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0-alpha.3.1",
   "private": true,
   "type": "module",
   "exports": {
@@ -64,6 +64,10 @@
     "./geometry": {
       "types": "./src/foil-geometry.d.ts",
       "import": "./src/foil-geometry.js"
+    },
+    "./surface": {
+      "types": "./src/surface-tear.d.ts",
+      "import": "./src/surface-tear.js"
     }
   },
   "scripts": {

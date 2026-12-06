@@ -43,6 +43,10 @@ export class WireframeFoilRenderer extends SVGFoilRenderer {
     for (const edge of geometry.edges) this.draw(upper, 'polyline', edge, 'none', '#fbbf24');
   }
 
+  renderSurface(geometry, opening) {
+    super.renderSurface(geometry, opening, true);
+  }
+
   destroy() {
     super.destroy();
     if (this.geometry) super.render(this.geometry);

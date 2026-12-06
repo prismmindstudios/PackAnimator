@@ -11,6 +11,8 @@ async (files) => {
     'timeline.js',
     'presentation.js',
     'foil-geometry.js',
+    'surface-tear.js',
+    'surface-renderer.js',
     'foil-renderer.js',
     'pack-animator.js',
     'rip-pack.js',
@@ -32,6 +34,7 @@ async (files) => {
       typeof m.TearAudio !== 'function' ||
       typeof m.Spring !== 'function' ||
       typeof m.computeFoilGeometry !== 'function' ||
+      typeof m.SurfaceTear !== 'function' ||
       typeof m.SVGFoilRenderer !== 'function'
     )
       throw Error('Missing exports');

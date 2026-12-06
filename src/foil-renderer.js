@@ -1,3 +1,5 @@
+import { SVGSurfaceLayer } from './surface-renderer.js';
+
 const foilSVGNamespace = 'http://www.w3.org/2000/svg';
 const foilRendererMethods = [
   'configure',
@@ -22,6 +24,10 @@ export function createFoilRenderer(context, factory = (host) => new SVGFoilRende
     renderer.destroy();
     throw new TypeError('Foil renderer beginReveal must be a function');
   }
+  if (renderer.renderSurface !== undefined && typeof renderer.renderSurface !== 'function') {
+    renderer.destroy();
+    throw new TypeError('Foil renderer renderSurface must be a function');
+  }
   return renderer;
 }
 
@@ -39,6 +45,7 @@ export class SVGFoilRenderer {
   }
 
   configure({ theme, material }) {
+    this.surfaceMaterial = material;
     this.svg.classList.toggle('custom-art', !!theme.wrapperImage);
     for (const image of this.svg.querySelectorAll('[data-part="wrapper-art"]')) {
       if (theme.wrapperImage) {
@@ -66,6 +73,15 @@ export class SVGFoilRenderer {
       geometry.folds.map((points) => foilPath(points, true)).join(' ')
     );
     this.part('edge').setAttribute('d', geometry.edges.map((points) => foilPath(points)).join(' '));
+  }
+
+  renderSurface(geometry, opening, wireframe = false) {
+    this.surfaceLayer ??= new SVGSurfaceLayer(this, wireframe);
+    this.surfaceLayer.render(geometry, opening);
+  }
+
+  beginReveal(options) {
+    this.surfaceLayer?.beginReveal(options);
   }
 
   setPointer(pointer) {
@@ -103,6 +119,8 @@ export class SVGFoilRenderer {
   }
 
   destroy() {
+    this.surfaceLayer?.destroy();
+    this.surfaceLayer = null;
     this.renderParticles([], 0);
   }
 }

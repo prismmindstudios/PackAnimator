@@ -11,6 +11,8 @@ async (files) => {
     'timeline.js',
     'presentation.js',
     'foil-geometry.js',
+    'surface-tear.js',
+    'surface-renderer.js',
     'foil-renderer.js',
     'pack-animator.js',
     'rip-pack.js',
