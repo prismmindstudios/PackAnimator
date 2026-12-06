@@ -1,4 +1,8 @@
-# PackAnimator architecture — alpha.4
+# PackAnimator architecture — alpha.5
+
+## Studio
+
+`demo/studio-model.js` is a pure allowlisted configuration model. `demo/studio.js` owns UI state, preview remounts and optional diagnostics; it uses existing public library APIs. `scripts/build.js` embeds both with the browser bundle and sample artwork in `studio.html`. No Studio code enters the distributed runtime. See [STUDIO.md](STUDIO.md).
 
 ## Boundaries
 

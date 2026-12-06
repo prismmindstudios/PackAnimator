@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-alpha.5 (release candidate)
+- Add standalone PackAnimator Studio with live material, gesture, effect, audio and artwork configuration.
+- Add editable card collections, multiple preview instances, opt-in diagnostics and independent timeline experimentation.
+- Validate Studio-compatible JSON imports and export portable configuration and integration code.
+- Preserve the core runtime, specialist laboratories and zero runtime dependencies.
+
 ## 0.1.0-alpha.4 (release candidate)
 - Add deterministic two-sided cut-edge fold bands, shadows and crease highlights to the full-surface SVG renderer.
 - Add material-specific spectral lighting, pointer response, and flexible fragment reveal animation.

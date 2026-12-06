@@ -1,6 +1,10 @@
-# PackAnimator 0.1.0-alpha.4
+# PackAnimator 0.1.0-alpha.5
 
 Experimental framework-independent browser animation library. Predetermined fictional collectibles only; no payments, random selection or runtime dependencies. RipLab is the planned PHP reference application. MIT licensed (Copyright (c) 2026 Sherif Ramadan). This is a private release candidate pending final publication checks.
+
+## PackAnimator Studio (alpha.5)
+
+Run `npm run build` and open [Studio](studio.html) directly or over HTTP. Configure gestures, materials, finishes, sound, effects, artwork and card layouts, preview one or more packs, and import/export JSON or integration code. See the [Studio guide](STUDIO.md). Specialist labs remain available.
 
 ## Surface appearance (alpha.4)
 
@@ -20,7 +24,7 @@ See [Renderer architecture and API](RENDERERS.md) for the new renderer factory, 
 
 ## Alpha integration and distribution
 
-Open `index.html` for the offline documentation hub and links to all five standalone demos. Read [API reference](api.html) and [architecture notes](ARCHITECTURE.md). For source builds, serve the repository root (e.g. `php -S 0.0.0.0:8000`).
+Open `index.html` for the offline documentation hub and links to all six standalone demos (including Studio). Read [API reference](api.html) and [architecture notes](ARCHITECTURE.md). For source builds, serve the repository root (e.g. `php -S 0.0.0.0:8000`).
 
 The package root now imports safely in Node without a browser global; browser-specific constructors and scheduling still require suitable browser APIs. This is import safety, not server-side rendering of cards. The package is ESM-only. The root no longer auto-registers `rip-pack` or exports the component class. Choose one browser entry per page:
 
@@ -49,7 +53,7 @@ Install locally using the generated tarball (`npm install ./packanimator-0.1.0-a
 
 Open `effects-lab.html` directly for a standalone effect editor, or `rip-atlas.html` for the two-pack demo. The laboratory supports hover, glow, tilt, holographic reflections, orbiting particles, reduced motion, preview enable/disable, live diagnostics and JSON export. Copy may require a secure browser context; use manual selection or Save JSON when clipboard access is denied.
 
-For source development use `php -S 0.0.0.0:8000` and visit `http://localhost:8000/demo/` or `http://localhost:8000/demo/effects-lab.html`. Run `npm run build` (Node 18+, no npm install required) to regenerate all five standalone HTML files. The build also regenerates `src/template.js` from markup and CSS.
+For source development use `php -S 0.0.0.0:8000` and visit `http://localhost:8000/demo/` or `http://localhost:8000/demo/effects-lab.html`. Run `npm run build` (Node 18+, no npm install required) to regenerate all six standalone HTML files. The build also regenerates `src/template.js` from markup and CSS.
 
 ## Performance and scheduling (new in 0.0.11)
 
